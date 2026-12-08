@@ -431,10 +431,37 @@
 
         // Method
         submitSetup() {
-          const playerCount = this.playerCountInput;
+          const playerCount = Number(this.playerCountInput);
           const set = this.setInput;
           if (!playerCount || !set) {
             alert('Fields cannot be empty!');
+            return;
+          }
+
+          // Randomize roles
+          const roleGroups = Object.values(this.set.roles);
+          const roleCounts = BOTC.roleCounts[playerCount];
+          if (!roleCounts) {
+            alert(`No role setup for ${playerCount} players.`);
+            return;
+          }
+          const shuffle = (list) => {
+            for (let i = list.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [list[i], list[j]] = [list[j], list[i]];
+            }
+            return list;
+          };
+          const selectedRoles = [];
+          roleCounts.forEach((roleCount, i) => {
+            const group = roleGroups[i] || [];
+            shuffle(group.map((role, index) => ({ role, index })))
+              .slice(0, roleCount)
+              .sort((a, b) => a.index - b.index)
+              .forEach((item) => selectedRoles.push(item.role));
+          });
+          if (selectedRoles.length !== playerCount) {
+            alert(`${this.set.name} does not have enough roles for ${playerCount} players.`);
             return;
           }
 
@@ -444,24 +471,10 @@
             this.data.players.push(JSON.parse(PLAYER_JSON));
           }
           this.data.set = set;
-
-          // Randomize roles
-          const roleGroups = Object.values(this.set.roles);
-          const roleCounts = BOTC.roleCounts[this.data.players.length];
-          let lastPlayerIndex = 0;
-          roleCounts.forEach((roleCount, i) => {
-            const selectedRoles = roleGroups[i]
-              .map((role, index) => ({ role, index }))
-              .sort(() => Math.random() - 0.5)
-              .slice(0, roleCount)
-              .sort((a, b) => a.index - b.index)
-              .map((item) => item.role);
-            selectedRoles.forEach((r, j) => {
-              const player = this.data.players[lastPlayerIndex + j];
-              player.role = r;
-              this.changeRole(player);
-            });
-            lastPlayerIndex += roleCount;
+          selectedRoles.forEach((role, i) => {
+            const player = this.data.players[i];
+            player.role = role;
+            this.changeRole(player);
           });
 
           this.showSetupModal = false;
