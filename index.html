@@ -1,238 +1,229 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Pocket Grimoire</title>
 
-    <link rel="icon" href="favicon-16.png" sizes="16x16" />
-    <link rel="icon" href="favicon-32.png" sizes="32x32" />
-    <link rel="icon" href="favicon-96.png" sizes="96x96" />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Pocket Grimoire</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/flexboxgrid@6.3.1/dist/flexboxgrid.min.css" rel="stylesheet" integrity="sha384-lYQsy3+y5OZ48NxBmwaDdLIfraac06B9Y+GxLBpls0w3B97eRObW0Bs6yzuUMvV9" crossorigin="anonymous" />
-    <link href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" rel="stylesheet" integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
-    <link href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css" rel="stylesheet" integrity="sha384-snpJ3knpH6avB6cP1vPkNdmRzCYaCpom/3TNOyvo189BiogXYXQfXkyYpZ2/xADs" crossorigin="anonymous" />
-    <link href="site.css" rel="stylesheet" />
+  <link rel="icon" href="favicon-16.png" sizes="16x16" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" />
+  <link rel="icon" href="favicon-96.png" sizes="96x96" />
 
-    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer integrity="sha384-uuNfwJfjOG2ukYi4eAB11/t3lP4Zjf75a3UhgkLzEpiX8JpJfacpG7Ye+0tiVMxT" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.6/dist/cdn.min.js" defer integrity="sha384-wQUPtgVWygGHRobHJvRb7RggcyyXvTpDpB2OwTm2IycjV37YIv9UzhpzQqWwvPzz" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kputrajaya/pubsub@d68f5cba61aebf162334b3d8bc43d12e2d28d9dc/sdk.js" integrity="sha384-SU9G6qz9uPN0wJEeIwGXlLiIzPQZxie6/Je2R4m0kAbDDTe3UsfWgEF8/arEF7sQ" crossorigin="anonymous" defer></script>
-    <script src="site.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" defer integrity="sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x" crossorigin="anonymous"></script>
-  </head>
+  <link href="https://cdn.jsdelivr.net/npm/flexboxgrid@6.3.1/dist/flexboxgrid.min.css" rel="stylesheet"
+    integrity="sha384-lYQsy3+y5OZ48NxBmwaDdLIfraac06B9Y+GxLBpls0w3B97eRObW0Bs6yzuUMvV9" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" rel="stylesheet"
+    integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css" rel="stylesheet"
+    integrity="sha384-snpJ3knpH6avB6cP1vPkNdmRzCYaCpom/3TNOyvo189BiogXYXQfXkyYpZ2/xADs" crossorigin="anonymous" />
+  <link href="site.css" rel="stylesheet" />
 
-  <body x-data="botc" x-cloak>
-    <main class="container">
-      <div>
-        <a href="files/tutorial.html" target="_blank" title="Tutorial">
-          <h1 class="inline-block">Grimoire</h1>
-        </a>
-        <span class="float-right">
-          <a :href="`files/${data.set}.pdf`" title="Copy aid link" @click.prevent="copyLink($event, 'Aid')">Aid</a>
-          <span x-show="isOnline">·</span>
-          <a :href="squareLink()" title="Copy square link" @click.prevent="copyLink($event, 'Square')" x-show="isOnline">Square</a>
-        </span>
-      </div>
-      <div class="grimoire">
-        <template
-          x-for="(group, groupIndex) in [data.players.slice(0, playerMidIndex), data.players.slice(playerMidIndex)]"
-        >
-          <div>
-            <template x-for="(player, index) in group">
-              <section>
-                <fieldset class="player" role="group">
-                  <button
-                    class="number"
-                    :class="player.group"
-                    x-text="(player.initial || '') + (index + groupIndex * playerMidIndex + 1)"
-                    @click="setInitial(player)"
-                  ></button>
-                  <select class="status" x-model="player.status">
-                    <optgroup label="Status">
-                      <option value="alive">&#127765; Alive</option>
-                      <option value="dead_vote">&#127762; Dead Has Vote</option>
-                      <option value="dead_no_vote">&#127761; Dead No Vote</option>
-                    </optgroup>
-                  </select>
-                  <select class="choose-role" x-model="player.role" @change="changeRole(player)">
-                    <optgroup label="Townsfolk">
-                      <template x-for="role in set.roles.townsfolk">
-                        <option :value="role" :selected="player.role === role" x-text="role"></option>
-                      </template>
-                    </optgroup>
-                    <optgroup label="Outsider">
-                      <template x-for="role in set.roles.outsider">
-                        <option :value="role" :selected="player.role === role" x-text="role"></option>
-                      </template>
-                    </optgroup>
-                    <optgroup label="Minion">
-                      <template x-for="role in set.roles.minion">
-                        <option :value="role" :selected="player.role === role" x-text="role"></option>
-                      </template>
-                    </optgroup>
-                    <optgroup label="Demon">
-                      <template x-for="role in set.roles.demon">
-                        <option :value="role" :selected="player.role === role" x-text="role"></option>
-                      </template>
-                    </optgroup>
-                  </select>
-                  <select class="add-marker" x-model="player.addedMarker" @change="addMarker(player)">
-                    <optgroup label="Markers">
-                      <option value="">&#9999;&#65039;</option>
-                      <template x-for="marker in availableMarkers">
-                        <option :value="marker" x-text="marker"></option>
-                      </template>
-                    </optgroup>
-                  </select>
-                </fieldset>
-                <small class="markers">
-                  <template x-for="marker in player.markers">
-                    <kbd
-                      x-text="formatMarker(marker)"
-                      @click="removeMarker(player, marker)"
-                      title="Remove marker"
-                    ></kbd>
-                  </template>
-                </small>
-              </section>
-            </template>
+  <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer
+    integrity="sha384-uuNfwJfjOG2ukYi4eAB11/t3lP4Zjf75a3UhgkLzEpiX8JpJfacpG7Ye+0tiVMxT"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.6/dist/cdn.min.js" defer
+    integrity="sha384-wQUPtgVWygGHRobHJvRb7RggcyyXvTpDpB2OwTm2IycjV37YIv9UzhpzQqWwvPzz"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/gh/kputrajaya/pubsub@d68f5cba61aebf162334b3d8bc43d12e2d28d9dc/sdk.js"
+    integrity="sha384-SU9G6qz9uPN0wJEeIwGXlLiIzPQZxie6/Je2R4m0kAbDDTe3UsfWgEF8/arEF7sQ" crossorigin="anonymous"
+    defer></script>
+  <script src="site.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" defer
+    integrity="sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x"
+    crossorigin="anonymous"></script>
+</head>
+
+<body x-data="botc" x-cloak>
+  <main class="container">
+    <div>
+      <a href="files/tutorial.html" target="_blank" title="Tutorial">
+        <h1 class="inline-block">Grimoire</h1>
+      </a>
+      <span class="float-right">
+        <a :href="`files/${data.set}.pdf`" title="Copy aid link" @click.prevent="copyLink($event, 'Aid')">Aid</a>
+        <span x-show="isOnline">·</span>
+        <a :href="squareLink()" title="Copy square link" @click.prevent="copyLink($event, 'Square')"
+          x-show="isOnline">Square</a>
+      </span>
+    </div>
+    <div class="grimoire">
+      <template
+        x-for="(group, groupIndex) in [data.players.slice(0, playerMidIndex), data.players.slice(playerMidIndex)]">
+        <div>
+          <template x-for="(player, index) in group">
+            <section>
+              <fieldset class="player" role="group">
+                <button class="number" :class="player.group"
+                  x-text="(player.initial || '') + (index + groupIndex * playerMidIndex + 1)"
+                  @click="setInitial(player)"></button>
+                <select class="status" x-model="player.status">
+                  <optgroup label="Status">
+                    <option value="alive">&#127765; Alive</option>
+                    <option value="dead_vote">&#127762; Dead Has Vote</option>
+                    <option value="dead_no_vote">&#127761; Dead No Vote</option>
+                  </optgroup>
+                </select>
+                <select class="choose-role" x-model="player.role" @change="changeRole(player)">
+                  <optgroup label="Townsfolk">
+                    <template x-for="role in set.roles.townsfolk">
+                      <option :value="role" :selected="player.role === role" x-text="role"></option>
+                    </template>
+                  </optgroup>
+                  <optgroup label="Outsider">
+                    <template x-for="role in set.roles.outsider">
+                      <option :value="role" :selected="player.role === role" x-text="role"></option>
+                    </template>
+                  </optgroup>
+                  <optgroup label="Minion">
+                    <template x-for="role in set.roles.minion">
+                      <option :value="role" :selected="player.role === role" x-text="role"></option>
+                    </template>
+                  </optgroup>
+                  <optgroup label="Demon">
+                    <template x-for="role in set.roles.demon">
+                      <option :value="role" :selected="player.role === role" x-text="role"></option>
+                    </template>
+                  </optgroup>
+                </select>
+                <select class="add-marker" x-model="player.addedMarker" @change="addMarker(player)">
+                  <optgroup label="Markers">
+                    <option value="">&#9999;&#65039;</option>
+                    <template x-for="marker in availableMarkers">
+                      <option :value="marker" x-text="marker"></option>
+                    </template>
+                  </optgroup>
+                </select>
+              </fieldset>
+              <small class="markers">
+                <template x-for="marker in player.markers">
+                  <kbd x-text="formatMarker(marker)" @click="removeMarker(player, marker)" title="Remove marker"></kbd>
+                </template>
+              </small>
+            </section>
+          </template>
+        </div>
+      </template>
+    </div>
+    <article>
+      <section><strong>Role split</strong>:<span class="val" x-text="roleCounts"></span></section>
+      <section><strong>Votes needed</strong>:<span class="val" x-text="requiredVoteCount"></span></section>
+      <section class="mb-0 night-row">
+        <strong>Night</strong>:<a class="step" @click="stepNight(-1)"
+          :class="{'text-secondary': data.night === 1}">&minus;</a><span class="night-value"
+          x-text="data.night"></span><a class="step" @click="stepNight(1)">+</a>
+        <a class="step caret" @click="showOrder = !showOrder" :class="{collapsed: !showOrder}"></a>
+        <section class="night-order mb-0" :class="{collapsed: !showOrder}">
+          <div class="night-order-inner">
+            <ul class="mb-0">
+              <template x-for="role in currentNightOrder">
+                <li :class="{'text-secondary line-through': !role.active }" x-text="role.name"></li>
+              </template>
+            </ul>
           </div>
-        </template>
+        </section>
+      </section>
+    </article>
+    <div class="text-center">
+      <a @click="shuffleRoles()">Shuffle</a>
+      ·
+      <a @click="toggleSharer()">Share</a>
+      ·
+      <a @click="togglePrompter()">Prompter</a>
+      ·
+      <a class="text-danger" @click="reset()">Reset</a>
+    </div>
+  </main>
+
+  <div class="sharer" x-show="data.sharer.active">
+    <div class="container pt-2">
+      <h5>Sharer</h5>
+      <article>
+        <div x-show="data.sharer.index &lt; data.players.length">
+          <div x-show="!data.sharer.show">
+            <div class="mb-1">
+              Pass the device to <strong>P<span x-text="data.sharer.index + 1"></span></strong>.
+            </div>
+            <div>Press Next to reveal it.</div>
+          </div>
+          <div x-show="data.sharer.show">
+            <div class="mb-1">
+              Hello <strong>P<span x-text="data.sharer.index + 1"></span></strong>, you are the
+              <strong x-text="data.players[data.sharer.index]?.role"></strong>.
+            </div>
+            <div>Press Next to hide it.</div>
+          </div>
+        </div>
+        <div x-show="data.sharer.index &gt;= data.players.length">
+          <div class="mb-1">All roles shared.</div>
+          <div>Return the device to the <strong>Storyteller</strong>.</div>
+        </div>
+        <button class="w-full mt-2" @click="sharerNext()">Next</button>
+      </article>
+    </div>
+  </div>
+
+  <div class="prompter" x-show="data.prompter.active">
+    <div class="container pt-2">
+      <div>
+        <h5 class="inline-block">Prompter</h5>
+        <button class="prompter-close" aria-label="Close prompter" @click="togglePrompter()"></button>
       </div>
       <article>
-        <section><strong>Role split</strong>:<span class="val" x-text="roleCounts"></span></section>
-        <section><strong>Votes needed</strong>:<span class="val" x-text="requiredVoteCount"></span></section>
-        <section class="mb-0 night-row">
-          <strong>Night</strong>:<a class="step" @click="stepNight(-1)" :class="{'text-secondary': data.night === 1}">&minus;</a><span class="night-value" x-text="data.night"></span><a class="step" @click="stepNight(1)">+</a>
-          <a class="step caret" @click="showOrder = !showOrder" :class="{collapsed: !showOrder}"></a>
-          <section class="night-order mb-0" :class="{collapsed: !showOrder}">
-            <div class="night-order-inner">
-              <ul class="mb-0">
-                <template x-for="role in currentNightOrder">
-                  <li :class="{'text-secondary line-through': !role.active }" x-text="role.name"></li>
-                </template>
-              </ul>
+        <div class="row">
+          <template x-for="(config, kind) in prompts" :key="kind">
+            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
+              <button :class="{pick: promptPhrase === kind}" @click="promptClickPhrase(kind)"
+                x-text="promptPhrase === kind ? config.label + ' ' + promptRoles.length + '/' + config.max : config.label"></button>
             </div>
-          </section>
-        </section>
-      </article>
-      <div class="text-center">
-        <a @click="shuffleRoles()">Shuffle</a>
-        ·
-        <a @click="toggleSharer()">Share</a>
-        ·
-        <a @click="togglePrompter()">Prompter</a>
-        ·
-        <a class="text-danger" @click="reset()">Reset</a>
-      </div>
-    </main>
-
-    <div class="sharer" x-show="data.sharer.active">
-      <div class="container pt-2">
-        <h5>Sharer</h5>
-        <article>
-          <div x-show="data.sharer.index &lt; data.players.length">
-            <div x-show="!data.sharer.show">
-              <div class="mb-1">
-                Pass the device to <strong>P<span x-text="data.sharer.index + 1"></span></strong>.
-              </div>
-              <div>Press Next to reveal it.</div>
-            </div>
-            <div x-show="data.sharer.show">
-              <div class="mb-1">
-                Hello <strong>P<span x-text="data.sharer.index + 1"></span></strong>, you are the
-                <strong x-text="data.players[data.sharer.index]?.role"></strong>.
-              </div>
-              <div>Press Next to hide it.</div>
-            </div>
+          </template>
+          <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
+            <button class="secondary" @click="promptClickCustom()">Custom…</button>
           </div>
-          <div x-show="data.sharer.index &gt;= data.players.length">
-            <div class="mb-1">All roles shared.</div>
-            <div>Return the device to the <strong>Storyteller</strong>.</div>
-          </div>
-          <button class="w-full mt-2" @click="sharerNext()">Next</button>
-        </article>
-      </div>
-    </div>
-
-    <div class="prompter" x-show="data.prompter.active">
-      <div class="container pt-2">
-        <div>
-          <h5 class="inline-block">Prompter</h5>
-          <button class="prompter-close" aria-label="Close prompter" @click="togglePrompter()"></button>
         </div>
+      </article>
+
+      <template x-for="group in set.roles">
         <article>
           <div class="row">
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('This is\nthe Demon')">Demon</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('These are\nyour Minions')">Minions</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('You are')">You are</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('This player is')">This player</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('These characters are\nnot in play')">Not in play</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('This character\nselected you')">Selected</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('Did you\nnominate today?')">Nominate?</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('Did you\nvote today?')">Vote?</button>
-            </div>
-            <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button class="secondary" @click="promptCustom()">Custom…</button>
-            </div>
+            <template x-for="role in group">
+              <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
+                <button :class="{secondary: !chosenRoles.has(role), pick: promptRoles.includes(role)}"
+                  @click="promptClickRole(role)">
+                  <div x-text="role"></div>
+                </button>
+              </div>
+            </template>
           </div>
         </article>
+      </template>
+    </div>
+  </div>
+  <div class="prompter prompter-message" x-show="data.prompter.message" @click="promptSet(null)">
+    <span x-text="data.prompter.message"></span>
+  </div>
 
-        <template x-for="group in set.roles">
-          <article>
-            <div class="row">
-              <template x-for="role in group">
-                <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-                  <button :class="{secondary: !chosenRoles.has(role)}" @click="promptText(role.replace(/\s/g, '\n'))">
-                    <div x-text="role"></div>
-                  </button>
-                </div>
-              </template>
-            </div>
-          </article>
+  <dialog open x-show="showSetupModal">
+    <article>
+      <header>
+        <strong>Blood on the Clocktower</strong>
+      </header>
+      <div class="mb-1">How many players?</div>
+      <select x-model="playerCountInput">
+        <template x-for="num in Array.from({length: 11}, (_, i) => i + 5)">
+          <option :value="num" x-text="num" :selected="num == playerCountInput"></option>
         </template>
-      </div>
-    </div>
-    <div class="prompter prompter-message" x-show="data.prompter.message" @click="promptClear()">
-      <span x-text="data.prompter.message"></span>
-    </div>
+      </select>
+      <div class="mb-1">Which edition?</div>
+      <select class="mb-0" x-model="setInput">
+        <template x-for="(name, key) in sets" :key="key">
+          <option :value="key" x-text="name" :selected="key == setInput"></option>
+        </template>
+      </select>
+      <footer class="pt-2 pb-2">
+        <button @click="submitSetup()">Confirm</button>
+      </footer>
+    </article>
+  </dialog>
+</body>
 
-    <dialog open x-show="showSetupModal">
-      <article>
-        <header>
-          <strong>Blood on the Clocktower</strong>
-        </header>
-        <div class="mb-1">How many players?</div>
-        <select x-model="playerCountInput">
-          <template x-for="num in Array.from({length: 11}, (_, i) => i + 5)">
-            <option :value="num" x-text="num" :selected="num == playerCountInput"></option>
-          </template>
-        </select>
-        <div class="mb-1">Which edition?</div>
-        <select class="mb-0" x-model="setInput">
-          <template x-for="(name, key) in sets" :key="key">
-            <option :value="key" x-text="name" :selected="key == setInput"></option>
-          </template>
-        </select>
-        <footer class="pt-2 pb-2">
-          <button @click="submitSetup()">Confirm</button>
-        </footer>
-      </article>
-    </dialog>
-  </body>
 </html>

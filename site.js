@@ -311,6 +311,16 @@
       },
     },
   };
+  const PROMPTS = Object.freeze({
+    demon: { label: 'Demon', message: 'This is the Demon' },
+    minions: { label: 'Minions', message: 'These are your Minions' },
+    you: { label: 'You are:', message: 'You are:', max: 1 },
+    player: { label: 'Player is:', message: 'This player is:', max: 1 },
+    notInPlay: { label: 'Not in play:', message: 'Not in play:', max: 3 },
+    selected: { label: 'Selected you', message: 'This character\nselected you' },
+    nominated: { label: 'Nominated?', message: 'Did you nominate today?' },
+    voted: { label: 'Voted?', message: 'Did you vote today?' },
+  });
   const DATA_JSON = JSON.stringify({
     set: null,
     night: 1,
@@ -336,11 +346,11 @@
 
   document.addEventListener('alpine:init', () => {
     const notyf = typeof Notyf === 'undefined'
-      ? { success() {}, error() {} }
+      ? { success() { }, error() { } }
       : new Notyf({
-          ripple: false,
-          position: { x: 'center' },
-        });
+        ripple: false,
+        position: { x: 'center' },
+      });
     const copyText = async (text) => {
       // Copy using execCommand
       const el = document.createElement('textarea');
@@ -370,6 +380,9 @@
         isOnline: false,
         showSetupModal: false,
         showOrder: true,
+        promptPhrase: null,
+        promptRoles: [],
+        prompts: PROMPTS,
         playerCountInput: 7,
         setInput: 'tb',
 
@@ -604,16 +617,33 @@
         togglePrompter() {
           this.data.prompter.active = !this.data.prompter.active;
         },
-        promptText(message) {
-          this.data.prompter.message = message;
+        promptClickPhrase(kind) {
+          const config = PROMPTS[kind];
+          if (!config.max) return this.promptSet(config.message);
+          if (this.promptPhrase === kind) return this.promptSet(null);
+          this.promptSet(null, kind);
         },
-        promptCustom() {
+        promptClickRole(role) {
+          const config = PROMPTS[this.promptPhrase];
+          if (!config) return this.promptSet(role);
+          const index = this.promptRoles.indexOf(role);
+          if (index >= 0) {
+            this.promptRoles.splice(index, 1);
+          } else if (this.promptRoles.length < config.max) {
+            this.promptRoles.push(role);
+          }
+          if (this.promptRoles.length === config.max) {
+            this.promptSet(`${config.message}\n${this.promptRoles.join(', ')}`);
+          }
+        },
+        promptClickCustom() {
           const message = prompt('Type custom message');
-          if (!message) return;
-          this.data.prompter.message = message;
+          if (message) this.promptSet(message);
         },
-        promptClear() {
-          this.data.prompter.message = null;
+        promptSet(message, kind = null) {
+          this.promptPhrase = kind;
+          this.promptRoles = [];
+          this.data.prompter.message = message;
         },
         squareLink() {
           return `square.html${window.location.search}`;

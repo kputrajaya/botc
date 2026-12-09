@@ -269,6 +269,11 @@ details summary {
   white-space: nowrap;
   overflow: hidden;
 }
+.prompter button.pick {
+  background-color: #EBBB49;
+  border-color: #EBBB49;
+  color: #1C1917;
+}
 .prompter .prompter-close {
   float: right;
   width: 1.5rem;
