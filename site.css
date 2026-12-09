@@ -261,7 +261,7 @@ details summary {
 .prompter button {
   width: 100%;
   padding: calc(var(--pico-spacing) * 0.3) calc(var(--pico-spacing) * 0.5);
-  font-size: clamp(0.62rem, 1.2vw + 0.35rem, 0.8rem);
+  font-size: 0.8rem;
   white-space: nowrap;
   overflow: hidden;
 }
