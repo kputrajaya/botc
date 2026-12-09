@@ -24,13 +24,13 @@
   <body x-data="botc" x-cloak>
     <main class="container">
       <div>
-        <a class="cursor-help" href="files/tutorial.html" target="_blank">
+        <a href="files/tutorial.html" target="_blank" title="Tutorial">
           <h1 class="inline-block">Grimoire</h1>
         </a>
         <span class="float-right">
-          <a :href="`files/${data.set}.pdf`" @click.prevent="copyLink($event)">Sheet</a>
+          <a :href="`files/${data.set}.pdf`" title="Copy aid link" @click.prevent="copyLink($event, 'Aid')">Aid</a>
           <span x-show="isOnline">·</span>
-          <a :href="squareLink()" @click.prevent="copyLink($event)" x-show="isOnline">Square</a>
+          <a :href="squareLink()" title="Copy square link" @click.prevent="copyLink($event, 'Square')" x-show="isOnline">Square</a>
         </span>
       </div>
       <div class="grimoire">
@@ -50,8 +50,8 @@
                   <select class="status" x-model="player.status">
                     <optgroup label="Status">
                       <option value="alive">&#127765; Alive</option>
-                      <option value="dead_vote">&#127762; Dead With Vote</option>
-                      <option value="dead_no_vote">&#127761; Dead With No Vote</option>
+                      <option value="dead_vote">&#127762; Dead Has Vote</option>
+                      <option value="dead_no_vote">&#127761; Dead No Vote</option>
                     </optgroup>
                   </select>
                   <select class="choose-role" x-model="player.role" @change="changeRole(player)">
@@ -100,31 +100,21 @@
         </template>
       </div>
       <article>
-        <section>
-          <strong>Required votes</strong>: <span x-text="requiredVoteCount"></span> /
-          <span x-text="alivePlayerCount"></span>
+        <section><strong>Role split</strong>:<span class="val" x-text="roleCounts"></span></section>
+        <section><strong>Votes needed</strong>:<span class="val" x-text="requiredVoteCount"></span></section>
+        <section class="mb-0 night-row">
+          <strong>Night</strong>:<a class="step" @click="stepNight(-1)" :class="{'text-secondary': data.night === 1}">&minus;</a><span class="night-value" x-text="data.night"></span><a class="step" @click="stepNight(1)">+</a>
+          <a class="step caret" @click="showOrder = !showOrder" :class="{collapsed: !showOrder}"></a>
+          <section class="night-order mb-0" :class="{collapsed: !showOrder}">
+            <div class="night-order-inner">
+              <ul class="mb-0">
+                <template x-for="role in currentNightOrder">
+                  <li :class="{'text-secondary line-through': !role.active }" x-text="role.name"></li>
+                </template>
+              </ul>
+            </div>
+          </section>
         </section>
-        <section><strong>Role counts</strong>: <span x-text="roleCounts"></span></section>
-        <details>
-          <summary class="title"><strong>First night</strong>: &hellip;</summary>
-          <section>
-            <ul>
-              <template x-for="role in firstNightOrder">
-                <li :class="{'text-secondary line-through': !role.active }" x-text="role.name"></li>
-              </template>
-            </ul>
-          </section>
-        </details>
-        <details class="mb-0">
-          <summary class="title"><strong>Other nights</strong>: &hellip;</summary>
-          <section class="mb-0">
-            <ul class="mb-0">
-              <template x-for="role in otherNightsOrder">
-                <li :class="{'text-secondary line-through': !role.active }" x-text="role.name"></li>
-              </template>
-            </ul>
-          </section>
-        </details>
       </article>
       <div class="text-center">
         <a @click="shuffleRoles()">Shuffle</a>
@@ -146,18 +136,18 @@
               <div class="mb-1">
                 Pass the device to <strong>P<span x-text="data.sharer.index + 1"></span></strong>.
               </div>
-              <div>Then reveal your role by pressing Next.</div>
+              <div>Press Next to reveal it.</div>
             </div>
             <div x-show="data.sharer.show">
               <div class="mb-1">
                 Hello <strong>P<span x-text="data.sharer.index + 1"></span></strong>, you are the
                 <strong x-text="data.players[data.sharer.index]?.role"></strong>.
               </div>
-              <div>Conceal your role by pressing Next.</div>
+              <div>Press Next to hide it.</div>
             </div>
           </div>
           <div x-show="data.sharer.index &gt;= data.players.length">
-            <div class="mb-1">All done!</div>
+            <div class="mb-1">All roles shared.</div>
             <div>Return the device to the <strong>Storyteller</strong>.</div>
           </div>
           <button class="w-full mt-2" @click="sharerNext()">Next</button>
@@ -169,7 +159,7 @@
       <div class="container pt-2">
         <div>
           <h5 class="inline-block">Prompter</h5>
-          <a class="float-right" @click="togglePrompter()"><small>Close</small></a>
+          <button class="prompter-close" aria-label="Close prompter" @click="togglePrompter()"></button>
         </div>
         <article>
           <div class="row">
@@ -177,13 +167,13 @@
               <button @click="promptText('This is\nthe Demon')">Demon</button>
             </div>
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('These are\nyour minions')">Minions</button>
+              <button @click="promptText('These are\nyour Minions')">Minions</button>
             </div>
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
               <button @click="promptText('You are')">You are</button>
             </div>
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button @click="promptText('This player is')">This is</button>
+              <button @click="promptText('This player is')">This player</button>
             </div>
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
               <button @click="promptText('These characters are\nnot in play')">Not in play</button>
@@ -198,7 +188,7 @@
               <button @click="promptText('Did you\nvote today?')">Vote?</button>
             </div>
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
-              <button class="secondary" @click="promptCustom()">(Custom)</button>
+              <button class="secondary" @click="promptCustom()">Custom…</button>
             </div>
           </div>
         </article>

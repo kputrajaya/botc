@@ -3,18 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Pocket Town Square</title>
+    <title>Pocket Grimoire · Town Square</title>
 
     <link rel="icon" href="favicon-16.png" sizes="16x16" />
     <link rel="icon" href="favicon-32.png" sizes="32x32" />
     <link rel="icon" href="favicon-96.png" sizes="96x96" />
 
-    <link href="https://cdn.jsdelivr.net/npm/flexboxgrid@6.3.1/dist/flexboxgrid.min.css" rel="stylesheet" integrity="sha384-lYQsy3+y5OZ48NxBmwaDdLIfraac06B9Y+GxLBpls0w3B97eRObW0Bs6yzuUMvV9" crossorigin="anonymous" />
     <link href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" rel="stylesheet" integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
-    <link href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css" rel="stylesheet" integrity="sha384-snpJ3knpH6avB6cP1vPkNdmRzCYaCpom/3TNOyvo189BiogXYXQfXkyYpZ2/xADs" crossorigin="anonymous" />
     <link href="site.css" rel="stylesheet" />
 
-    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer integrity="sha384-uuNfwJfjOG2ukYi4eAB11/t3lP4Zjf75a3UhgkLzEpiX8JpJfacpG7Ye+0tiVMxT" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.6/dist/cdn.min.js" defer integrity="sha384-wQUPtgVWygGHRobHJvRb7RggcyyXvTpDpB2OwTm2IycjV37YIv9UzhpzQqWwvPzz" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/gh/kputrajaya/pubsub@d68f5cba61aebf162334b3d8bc43d12e2d28d9dc/sdk.js" integrity="sha384-SU9G6qz9uPN0wJEeIwGXlLiIzPQZxie6/Je2R4m0kAbDDTe3UsfWgEF8/arEF7sQ" crossorigin="anonymous" defer></script>
     <script src="site.js" defer></script>
@@ -51,18 +48,16 @@
           </div>
         </template>
       </div>
-      <article>
-        <section>
-          <strong>Required votes</strong>: <span x-text="requiredVoteCount"></span> /
-          <span x-text="alivePlayerCount"></span>
-        </section>
-        <section><strong>Role counts</strong>: <span x-text="roleCounts"></span></section>
+      <article class="town-square-legend">
+        <section><strong>Role split</strong>:<span class="val" x-text="roleCounts"></span></section>
+        <section><strong>Votes needed</strong>:<span class="val" x-text="requiredVoteCount"></span></section>
+        <section><strong>Night</strong>:<span class="val" x-text="data.night"></span></section>
         <section class="mb-0">
           <div><strong>Status</strong>:</div>
           <ul class="mb-0">
             <li>&#127765; Alive</li>
-            <li>&#127762; Dead With Vote</li>
-            <li>&#127761; Dead With No Vote</li>
+            <li>&#127762; Dead Has Vote</li>
+            <li>&#127761; Dead No Vote</li>
           </ul>
         </section>
       </article>

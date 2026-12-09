@@ -15,6 +15,8 @@ To preview locally, serve the directory with any static file server:
 npx serve .
 ```
 
+`files/tutorial.html` is the user guide linked from the Grimoire title. It is hand-maintained (no build step, no markdown source) — update it whenever UI labels, controls, or flows change, so it never describes a UI that no longer exists.
+
 ## Architecture
 
 **Tech stack:** Alpine.js 3 (reactivity), Pico CSS 2 (styling), custom PubSub SDK over WebSockets (real-time sync), localStorage via Alpine persist plugin.

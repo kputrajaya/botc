@@ -84,7 +84,7 @@
         'Preacher',
         'Poisoner',
         'Courtier',
-        'Inkeeper',
+        'Innkeeper',
         'Gambler',
         'Snake Charmer',
         'Monk',
@@ -158,6 +158,7 @@
         'Mathematician',
       ],
     },
+    evilInfoSteps: new Set(['(Minion info)', '(Demon info)']),
     markers: {
       Artist: ['No Ability'],
       Assassin: ['Dead', 'No Ability'],
@@ -312,6 +313,7 @@
   };
   const DATA_JSON = JSON.stringify({
     set: null,
+    night: 1,
     players: [],
     sharer: {
       active: false,
@@ -333,10 +335,12 @@
   });
 
   document.addEventListener('alpine:init', () => {
-    const notyf = new Notyf({
-      ripple: false,
-      position: { x: 'center' },
-    });
+    const notyf = typeof Notyf === 'undefined'
+      ? { success() {}, error() {} }
+      : new Notyf({
+          ripple: false,
+          position: { x: 'center' },
+        });
     const copyText = async (text) => {
       // Copy using execCommand
       const el = document.createElement('textarea');
@@ -354,7 +358,7 @@
         try {
           await navigator.clipboard.writeText(text);
           return true;
-        } catch {}
+        } catch { }
       }
 
       return false;
@@ -365,6 +369,7 @@
         data: this.$persist(JSON.parse(DATA_JSON)),
         isOnline: false,
         showSetupModal: false,
+        showOrder: true,
         playerCountInput: 7,
         setInput: 'tb',
 
@@ -373,16 +378,19 @@
           return Object.fromEntries(Object.keys(BOTC.sets).map((key) => [key, BOTC.sets[key].name]));
         },
         get set() {
-          return BOTC.sets[this.data.set || Object.keys(BOTC.sets)[0]];
+          return BOTC.sets[this.data.set] || BOTC.sets[Object.keys(BOTC.sets)[0]];
         },
         get roleCounts() {
-          return (BOTC.roleCounts[this.data.players.length] || []).join(' - ');
+          return (BOTC.roleCounts[this.data.players.length] || []).join(' · ');
         },
         get alivePlayerCount() {
           return this.data.players.filter((p) => p.status === 'alive').length;
         },
         get requiredVoteCount() {
           return Math.ceil(this.alivePlayerCount / 2);
+        },
+        get evilInfoGiven() {
+          return this.data.players.length >= 7;
         },
         get setRoles() {
           const roles = this.set.roles;
@@ -399,8 +407,11 @@
           const setRoles = this.setRoles;
           const chosenRoles = this.chosenRoles;
           return BOTC.orders.firstNight
-            .filter((r) => setRoles.has(r) || r.startsWith('('))
-            .map((r) => ({ name: r, active: chosenRoles.has(r) || r.startsWith('(') }));
+            .filter((r) => BOTC.evilInfoSteps.has(r) || setRoles.has(r))
+            .map((r) => ({
+              name: r,
+              active: BOTC.evilInfoSteps.has(r) ? this.evilInfoGiven : chosenRoles.has(r),
+            }));
         },
         get otherNightsOrder() {
           const setRoles = this.setRoles;
@@ -411,6 +422,9 @@
           return BOTC.orders.otherNights
             .filter((r) => setRoles.has(r))
             .map((r) => ({ name: r, active: rolesMap[r] && rolesMap[r].status === 'alive' }));
+        },
+        get currentNightOrder() {
+          return this.data.night === 1 ? this.firstNightOrder : this.otherNightsOrder;
         },
         get availableMarkers() {
           const chosenRoles = this.chosenRoles;
@@ -434,7 +448,7 @@
           const playerCount = Number(this.playerCountInput);
           const set = this.setInput;
           if (!playerCount || !set) {
-            alert('Fields cannot be empty!');
+            alert('Choose a player count and an edition.');
             return;
           }
 
@@ -442,7 +456,7 @@
           const roleGroups = Object.values(BOTC.sets[set].roles);
           const roleCounts = BOTC.roleCounts[playerCount];
           if (!roleCounts) {
-            alert(`No role setup for ${playerCount} players.`);
+            alert('5 to 15 players only.');
             return;
           }
           const shuffle = (list) => {
@@ -461,7 +475,7 @@
               .forEach((item) => selectedRoles.push(item.role));
           });
           if (selectedRoles.length !== playerCount) {
-            alert(`${this.set.name} does not have enough roles for ${playerCount} players.`);
+            alert(`${BOTC.sets[set].name} doesn't have enough roles for ${playerCount} players.`);
             return;
           }
 
@@ -480,7 +494,7 @@
           this.showSetupModal = false;
         },
         setInitial(player) {
-          let initial = prompt('Set an initial to be displayed [A-Z]?', player.initial || '');
+          let initial = prompt('Set an initial (A-Z).', player.initial || '');
           if (initial === null) return;
 
           initial = initial.trim().toUpperCase();
@@ -492,7 +506,7 @@
           } else if ((isAlphabet && initial.length === 1) || !initial) {
             player.initial = initial;
           } else {
-            notyf.error('Invalid initial!');
+            notyf.error(`Enter 1 letter, or ${this.data.players.length} letters to fill everyone.`);
           }
         },
         changeRole(player) {
@@ -537,8 +551,11 @@
         formatMarker(text) {
           return text.replace(/[\s\*]/g, '');
         },
+        stepNight(direction) {
+          this.data.night = Math.max(1, this.data.night + (direction > 0 ? 1 : -1));
+        },
         shuffleRoles() {
-          if (!confirm('Shuffle player roles and markers?')) return;
+          if (!confirm('Shuffle roles and markers?')) return;
 
           const players = this.data.players;
 
@@ -568,7 +585,7 @@
             notyf.error('Roles are not unique!');
             return;
           }
-          if (!confirm('Start sharing roles to players?')) return;
+          if (!confirm('Start sharing roles?')) return;
           this.data.sharer.active = true;
         },
         sharerNext() {
@@ -576,7 +593,7 @@
             this.data.sharer.index++;
             this.data.sharer.show = false;
           } else if (this.data.sharer.index >= this.data.players.length) {
-            if (!confirm('Are you really the Storyteller?')) return;
+            if (!confirm('Finish sharing and close the sharer?')) return;
             this.data.sharer.active = false;
             this.data.sharer.show = false;
             this.data.sharer.index = 0;
@@ -591,7 +608,7 @@
           this.data.prompter.message = message;
         },
         promptCustom() {
-          const message = prompt('What is your message?');
+          const message = prompt('Type custom message');
           if (!message) return;
           this.data.prompter.message = message;
         },
@@ -601,15 +618,14 @@
         squareLink() {
           return `square.html${window.location.search}`;
         },
-        copyLink(e) {
+        copyLink(e, label) {
           const link = e.currentTarget.href;
           if (!link) return;
           copyText(link);
-          notyf.success('Link copied!');
+          notyf.success(`${label} link copied`);
         },
         reset() {
-          const response = prompt('Reset game? Type "y" to continue.') || '';
-          if (response.trim().toLowerCase() !== 'y') return;
+          if (!confirm('Reset the game and clear all data?')) return;
 
           this.data = JSON.parse(DATA_JSON);
           window.location.reload();
@@ -628,6 +644,7 @@
           // Page state and purpose
           this.isOnline = ps.active;
           this.showSetupModal = !this.data.players.length || !this.data.set;
+          if (!this.data.night || this.data.night < 1) this.data.night = 1;
         },
       };
     });

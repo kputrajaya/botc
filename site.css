@@ -1,14 +1,30 @@
+/* Base */
+
 * {
   font-family: Arial, sans-serif;
   box-shadow: none !important;
 }
 
-a {
+a,
+a:hover,
+a:focus {
   cursor: pointer;
+  text-decoration: none;
+  user-select: none;
 }
 
 h1 {
   font-size: 1.25rem;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  font-size: 1.1rem;
+}
+
+h3 {
+  margin-top: 1.75rem;
+  font-size: 0.95rem;
 }
 
 small {
@@ -39,12 +55,6 @@ details summary {
   width: 100%;
 }
 
-.mt-0 {
-  margin-top: 0;
-}
-.mt-1 {
-  margin-top: calc(var(--pico-block-spacing-vertical) / 2);
-}
 .mt-2 {
   margin-top: var(--pico-block-spacing-vertical);
 }
@@ -57,20 +67,8 @@ details summary {
 .mb-2 {
   margin-bottom: var(--pico-block-spacing-vertical);
 }
-.pt-0 {
-  padding-top: 0;
-}
-.pt-1 {
-  padding-top: calc(var(--pico-block-spacing-vertical) / 2);
-}
 .pt-2 {
   padding-top: var(--pico-block-spacing-vertical);
-}
-.pb-0 {
-  padding-bottom: 0;
-}
-.pb-1 {
-  padding-bottom: calc(var(--pico-block-spacing-vertical) / 2);
 }
 .pb-2 {
   padding-bottom: var(--pico-block-spacing-vertical);
@@ -105,12 +103,19 @@ details summary {
   float: right;
 }
 
-.cursor-help {
-  cursor: help;
+.step {
+  display: inline-block;
+  padding: 0 0.6rem;
+  line-height: 1.2;
+}
+
+.val {
+  margin-left: 0.5em;
 }
 
 
 /* Components */
+
 .grimoire,
 .town-square {
   display: grid;
@@ -184,6 +189,62 @@ details summary {
   transform: scaleY(1.06);
 }
 
+.night-row {
+  user-select: none;
+}
+.night-value {
+  user-select: none;
+}
+.night-order {
+  clear: both;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.18s ease;
+  user-select: text;
+}
+.night-order-inner {
+  overflow: hidden;
+}
+.night-order li {
+  font-size: 0.8rem;
+}
+.night-order-inner > ul {
+  padding-top: 0.5em;
+}
+.night-row > .step {
+  user-select: none;
+}
+.night-order.collapsed {
+  grid-template-rows: 0fr;
+}
+
+.caret {
+  float: right;
+  padding: 0.33rem 0 0.33rem 0.6rem;
+}
+.caret::after {
+  content: "";
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  background-image: var(--pico-icon-chevron);
+  background-position: right center;
+  background-size: 1rem auto;
+  background-repeat: no-repeat;
+  transform: rotate(0);
+  transition: transform var(--pico-transition);
+}
+.caret.collapsed::after {
+  transform: rotate(-90deg);
+}
+
+.town-square-legend li {
+  font-size: 0.8rem;
+}
+.town-square-legend ul {
+  padding-top: 0.5em;
+}
+
 .sharer,
 .prompter {
   overflow: auto;
@@ -208,6 +269,19 @@ details summary {
   white-space: nowrap;
   overflow: hidden;
 }
+.prompter .prompter-close {
+  float: right;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: var(--pico-icon-close);
+  background-position: center;
+  background-size: 1rem auto;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
 .prompter-message {
   font-size: 3.6rem;
   font-weight: 700;
@@ -229,12 +303,20 @@ details summary {
   }
 }
 
-.town-square article {
-  padding: calc(var(--pico-spacing) * 0.5);
-  display: flex;
-  align-items: center;
+.tutorial-page {
+  max-width: 1280px;
+  padding-inline: var(--pico-spacing);
 }
-.town-square article > h2 {
-  flex-grow: 1;
-  text-align: center;
+
+.tutorial {
+  padding: 2rem;
+  margin-bottom: 0;
+}
+
+.tutorial p {
+  font-size: 0.9rem;
+}
+
+.tutorial > :last-child {
+  margin-bottom: 0;
 }
