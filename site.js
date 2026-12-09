@@ -439,7 +439,7 @@
           }
 
           // Randomize roles
-          const roleGroups = Object.values(this.set.roles);
+          const roleGroups = Object.values(BOTC.sets[set].roles);
           const roleCounts = BOTC.roleCounts[playerCount];
           if (!roleCounts) {
             alert(`No role setup for ${playerCount} players.`);
