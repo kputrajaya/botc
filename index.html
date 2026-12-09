@@ -173,7 +173,7 @@
           <template x-for="(config, kind) in prompts" :key="kind">
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
               <button :class="{pick: promptPhrase === kind}" @click="promptClickPhrase(kind)"
-                x-text="promptPhrase === kind ? config.label + ' ' + promptRoles.length + '/' + config.max : config.label"></button>
+                x-text="config.label"></button>
             </div>
           </template>
           <div class="col-xs-4 col-sm-3 col-md-2 mb-2">

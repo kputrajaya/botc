@@ -261,7 +261,7 @@ details summary {
 .prompter button {
   width: 100%;
   padding: calc(var(--pico-spacing) * 0.3) calc(var(--pico-spacing) * 0.5);
-  font-size: 0.8rem;
+  font-size: clamp(0.62rem, 1.2vw + 0.35rem, 0.8rem);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -288,7 +288,7 @@ details summary {
   cursor: pointer;
 }
 .prompter-message {
-  font-size: 3.6rem;
+  font-size: clamp(1.8rem, 8vw, 3.6rem);
   font-weight: 700;
   text-align: center;
   text-transform: uppercase;
