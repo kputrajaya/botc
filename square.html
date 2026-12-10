@@ -1,55 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Pocket Grimoire · Town Square</title>
 
-    <link rel="icon" href="favicon-16.png" sizes="16x16" />
-    <link rel="icon" href="favicon-32.png" sizes="32x32" />
-    <link rel="icon" href="favicon-96.png" sizes="96x96" />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Pocket Grimoire · Town Square</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" rel="stylesheet" integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
-    <link href="site.css" rel="stylesheet" />
+  <link rel="icon" href="favicon-16.png" sizes="16x16" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" />
+  <link rel="icon" href="favicon-96.png" sizes="96x96" />
 
-    <script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.6/dist/cdn.min.js" defer integrity="sha384-wQUPtgVWygGHRobHJvRb7RggcyyXvTpDpB2OwTm2IycjV37YIv9UzhpzQqWwvPzz" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kputrajaya/pubsub@d68f5cba61aebf162334b3d8bc43d12e2d28d9dc/sdk.js" integrity="sha384-SU9G6qz9uPN0wJEeIwGXlLiIzPQZxie6/Je2R4m0kAbDDTe3UsfWgEF8/arEF7sQ" crossorigin="anonymous" defer></script>
-    <script src="site.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" defer integrity="sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x" crossorigin="anonymous"></script>
-  </head>
+  <link href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" rel="stylesheet"
+    integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
+  <link href="site.css" rel="stylesheet" />
 
-  <body x-data="botc" x-cloak>
-    <main class="container">
-      <h1>Town Square</h1>
+  <script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.6/dist/cdn.min.js" defer
+    integrity="sha384-wQUPtgVWygGHRobHJvRb7RggcyyXvTpDpB2OwTm2IycjV37YIv9UzhpzQqWwvPzz"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/gh/kputrajaya/pubsub@054331b/sdk.js"
+    integrity="sha384-PqvBOUk61huZWVu0O4eydjzEmxeE98fCADb1qsBX9mx5umhDdXq8babPPGXAv5CZ" crossorigin="anonymous"
+    defer></script>
+  <script src="site.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" defer
+    integrity="sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x"
+    crossorigin="anonymous"></script>
+</head>
+
+<body x-data="botc" x-cloak data-view="square">
+  <main class="container">
+    <h1>Town Square</h1>
+    <p x-show="!data.set" x-cloak>Awaiting connection…</p>
+    <div x-show="data.set" x-cloak>
       <div class="town-square">
-        <template
-          x-for="(group, groupIndex) in [data.players.slice(0, playerMidIndex), data.players.slice(playerMidIndex)]"
-        >
+        <template x-for="group in playerGroups">
           <div>
-            <template x-for="(player, index) in group">
+            <template x-for="(player, index) in group.players">
               <fieldset class="player" role="group">
-                <button
-                  class="number"
-                  x-text="(player.initial || '') + (index + groupIndex * playerMidIndex + 1)"
-                  disabled
-                ></button>
-                <input
-                  class="text-xl text-center"
-                  :value="
-                  player.status == 'alive' ?
-                  '&#127765;' :
-                  player.status == 'dead_vote' ?
-                  '&#127762;' :
-                  '&#127761;'"
-                  readonly
-                />
+                <button class="number" x-text="(player.initial || '') + (group.start + index + 1)" disabled></button>
+                <input class="text-xl text-center" :value="
+                    player.status == 'alive' ?
+                    '&#127765;' :
+                    player.status == 'dead_vote' ?
+                    '&#127762;' :
+                    '&#127761;'" readonly />
               </fieldset>
             </template>
           </div>
         </template>
       </div>
       <article class="town-square-legend">
-        <section><strong>Role split</strong>:<span class="val" x-text="roleCounts"></span></section>
+        <section>
+          <strong>Role split</strong>:
+          <span class="val role-counts">
+            <template x-for="item in roleCounts" :key="item.group">
+              <span :class="item.group" x-text="item.count"></span>
+            </template>
+          </span>
+        </section>
         <section><strong>Votes needed</strong>:<span class="val" x-text="requiredVoteCount"></span></section>
         <section><strong>Night</strong>:<span class="val" x-text="data.night"></span></section>
         <section class="mb-0">
@@ -61,5 +68,7 @@
           </ul>
         </section>
       </article>
-    </main>
+    </div>
+  </main>
+
 </html>

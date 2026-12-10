@@ -113,6 +113,23 @@ details summary {
   margin-left: 0.5em;
 }
 
+.role-counts > .townsfolk {
+  color: light-dark(#0172AD, #4fc3f7); /* Azure 550 / 300 */
+}
+.role-counts > .outsider {
+  color: light-dark(#007A50, #3ddc97); /* Jade 550 / 350 */
+}
+.role-counts > .minion {
+  color: light-dark(#7A4400, #f0a95c); /* Pumpkin 650 / 400 */
+}
+.role-counts > .demon {
+  color: light-dark(#9B2318, #ff7b6b); /* Red 650 / 400 */
+}
+.role-counts > span + span::before {
+  content: '·';
+  margin: 0 0.32em;
+  color: var(--pico-color);
+}
 
 /* Components */
 

@@ -1,4 +1,5 @@
 (() => {
+  const ROLE_GROUPS = ['townsfolk', 'outsider', 'minion', 'demon'];
   const BOTC = {
     roleCounts: {
       5: [3, 0, 1, 1], // Townsfolk, Outsider, Minion, Demon
@@ -375,8 +376,10 @@
     };
 
     Alpine.data('botc', function () {
+      const isSquare = document.body.dataset.view === 'square';
       return {
-        data: this.$persist(JSON.parse(DATA_JSON)),
+        data: isSquare ? JSON.parse(DATA_JSON) : this.$persist(JSON.parse(DATA_JSON)),
+        isSquare,
         isOnline: false,
         showSetupModal: false,
         showOrder: true,
@@ -394,7 +397,8 @@
           return BOTC.sets[this.data.set] || BOTC.sets[Object.keys(BOTC.sets)[0]];
         },
         get roleCounts() {
-          return (BOTC.roleCounts[this.data.players.length] || []).join(' · ');
+          const counts = BOTC.roleCounts[this.data.players.length] || [];
+          return counts.map((count, i) => ({ count, group: ROLE_GROUPS[i] }));
         },
         get alivePlayerCount() {
           return this.data.players.filter((p) => p.status === 'alive').length;
@@ -452,8 +456,13 @@
               return BOTC.markers[r].map((m) => (r ? shortRole + ' · ' : '') + m);
             });
         },
-        get playerMidIndex() {
-          return Math.ceil(this.data.players.length / 2);
+        get playerGroups() {
+          const players = this.data.players;
+          const mid = Math.ceil(players.length / 2);
+          return [
+            { players: players.slice(0, mid), start: 0 },
+            { players: players.slice(mid), start: mid },
+          ];
         },
 
         // Method
@@ -666,6 +675,7 @@
           const ps = new PubSub({
             host: 'wss://pubsub.h.kvn.pt',
             appKey: 'botc',
+            readOnly: this.isSquare,
             getData: () => this.data,
             setData: (data) => (this.data = data),
           });
