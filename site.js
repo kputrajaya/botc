@@ -652,7 +652,7 @@
           this.prompter.message = message;
         },
         squareLink() {
-          return `square.html${window.location.search}`;
+          return new URL(`square.html${window.location.search}`, window.location.href).href;
         },
         squareLinkClick() {
           // Start syncing under a new random key on first click
