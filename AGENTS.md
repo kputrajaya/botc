@@ -15,7 +15,7 @@ To preview locally, serve the directory with any static file server:
 npx serve .
 ```
 
-`files/tutorial.html` is the user guide linked from the Grimoire title. It is hand-maintained (no build step, no markdown source) — update it whenever UI labels, controls, or flows change, so it never describes a UI that no longer exists.
+`tutorial.html` is the user guide linked from the Grimoire title. It is hand-maintained (no build step, no markdown source) — update it whenever UI labels, controls, or flows change, so it never describes a UI that no longer exists.
 
 ## Architecture
 
