@@ -186,7 +186,6 @@
       Investigator: ['Minion', 'Wrong'],
       Juggler: ['Correct 1', 'Correct 2', 'Correct 3', 'Correct 4', 'Correct 5'],
       Librarian: ['Outsider', 'Wrong'],
-      Lunatic: ['Chosen 1', 'Chosen 2', 'Chosen 3'],
       Minstrel: ['Everyone Is Drunk'],
       Mathematician: ['Abnormal 1', 'Abnormal 2', 'Abnormal 3', 'Abnormal 4', 'Abnormal 5'],
       Monk: ['Safe'],
@@ -222,7 +221,7 @@
       Vortox: ['Dead'],
       Washerwoman: ['Townsfolk', 'Wrong'],
       Zombuul: ['Died Today', 'Dead'],
-      '': ['Is The Drunk', 'Is The Lunatic', 'Good*', 'Evil*'],
+      '': ['Good*', 'Evil*', 'Tag*'],
     },
     sets: {
       tb: {
@@ -243,10 +242,11 @@
             'Soldier',
             'Mayor',
           ],
-          outsider: ['Butler', 'Recluse', 'Saint'], // + Drunk
+          outsider: ['Butler', 'Drunk', 'Recluse', 'Saint'],
           minion: ['Poisoner', 'Spy', 'Scarlet Woman', 'Baron'],
           demon: ['Imp'],
         },
+        markers: ['Is Drunk'],
       },
       bmr: {
         name: 'Bad Moon Rising',
@@ -266,10 +266,11 @@
             'Pacifist',
             'Fool',
           ],
-          outsider: ['Tinker', 'Moonchild', 'Goon'], // + Drunk, + Lunatic (markers)
+          outsider: ['Goon', 'Lunatic', 'Tinker', 'Moonchild'],
           minion: ['Godfather', "Devil's Advocate", 'Assassin', 'Mastermind'],
           demon: ['Zombuul', 'Pukka', 'Shabaloth', 'Po'],
         },
+        markers: ['Is Lunatic'],
       },
       sv: {
         name: 'Sects and Violets',
@@ -298,15 +299,16 @@
         name: 'No Greater Joy',
         roles: {
           townsfolk: ['Clockmaker', 'Investigator', 'Empath', 'Chambermaid', 'Artist', 'Sage'],
-          outsider: ['Klutz'], // + Drunk
+          outsider: ['Drunk', 'Klutz'],
           minion: ['Scarlet Woman', 'Baron'],
           demon: ['Imp'],
         },
+        markers: ['Is Drunk'],
       },
       oti: {
         name: 'On Thin Ice',
         roles: {
-          townsfolk: ['Seamstress', 'Philosopher', 'Professor', 'Artist', 'Slayer', 'Virgin'],
+          townsfolk: ['Artist', 'Philosopher', 'Professor', 'Seamstress', 'Slayer', 'Virgin'],
           outsider: ['Klutz', 'Moonchild'],
           minion: ['Evil Twin', 'Mastermind'],
           demon: ['Pukka'],
@@ -454,16 +456,18 @@
         },
         get availableMarkers() {
           const chosenRoles = this.chosenRoles;
-          return Object.keys(BOTC.markers)
-            .filter((r) => r === '' || chosenRoles.has(r))
+          const roleMarkers = Object.keys(BOTC.markers)
+            .filter((r) => r && chosenRoles.has(r))
             .flatMap((r) => {
               let shortRole = r
                 .replace(/[^A-Za-z]/g, ' ')
                 .split(' ')[0]
                 .substring(0, 5)
                 .toUpperCase();
-              return BOTC.markers[r].map((m) => (r ? shortRole + ' · ' : '') + m);
+              return BOTC.markers[r].map((m) => shortRole + ' · ' + m);
             });
+          const setMarkers = this.set.markers || [];
+          return [...roleMarkers, ...setMarkers, ...BOTC.markers['']];
         },
         get playerGroups() {
           const players = this.data.players;
@@ -608,15 +612,23 @@
         },
         toggleSharer() {
           // Validate and prompt action
-          const roles = this.data.players.map((p) => p.role).filter(Boolean);
-          if (roles.length < this.data.players.length) {
-            notyf.error('Fill all roles first!');
+          const unmarkedRoles = this.data.players
+            .filter((p) => p.group !== 'demon' || !p.markers.includes('Is Lunatic'))
+            .map((p) => p.role);
+          const uniqueRoles = new Set(unmarkedRoles);
+          if (uniqueRoles.has('Drunk')) {
+            notyf.error('Set Drunk to the role they believe.');
             return;
           }
-          if (new Set(roles).size < this.data.players.length) {
-            // Legit duplicates: a Lunatic shares the Demon's role
-            if (!confirm('Roles are not unique (Lunatic?). Start sharing anyway?')) return;
-          } else if (!confirm('Start sharing roles?')) return;
+          if (uniqueRoles.has('Lunatic')) {
+            notyf.error('Set Lunatic to the role they believe.');
+            return;
+          }
+          if (uniqueRoles.size !== unmarkedRoles.length) {
+            notyf.error('Duplicate roles detected.');
+            return;
+          }
+          if (!confirm('Start sharing roles?')) return;
           this.sharer.active = true;
         },
         sharerNext() {
