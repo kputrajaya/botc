@@ -136,7 +136,7 @@ details summary {
 .role-counts > span {
   /* Always dark UI: raise lightness, keep the group colour's hue and chroma */
   color: var(--role-color);
-  color: oklch(from var(--role-color) calc(l + 0.22) c h);
+  color: oklch(from var(--role-color) calc(l + 0.2) c h);
 }
 .role-counts > span + span::before {
   content: '·';
