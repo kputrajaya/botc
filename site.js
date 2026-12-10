@@ -383,7 +383,6 @@
         isSquare,
         nightMax: NIGHT_MAX,
         isOnline: false,
-        showSetupModal: false,
         showOrder: true,
         promptPhrase: null,
         promptRoles: [],
@@ -403,6 +402,9 @@
         // Computed
         get sets() {
           return Object.fromEntries(Object.keys(BOTC.sets).map((key) => [key, BOTC.sets[key].name]));
+        },
+        get showSetupModal() {
+          return !this.data.players.length || !this.data.set;
         },
         get set() {
           return BOTC.sets[this.data.set] || BOTC.sets[Object.keys(BOTC.sets)[0]];
@@ -525,8 +527,6 @@
             player.role = role;
             this.changeRole(player);
           });
-
-          this.showSetupModal = false;
         },
         setInitial(player) {
           let initial = prompt('Set an initial (A-Z).', player.initial || '');
@@ -719,7 +719,6 @@
           this.startSync();
 
           // Page state and purpose
-          this.showSetupModal = !this.data.players.length || !this.data.set;
           this.data.night = Math.min(NIGHT_MAX, Math.max(1, this.data.night || 1));
           delete this.data.prompter; // Prompter state is no longer persisted
           delete this.data.sharer; // Sharer state is no longer persisted
