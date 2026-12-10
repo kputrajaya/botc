@@ -115,7 +115,8 @@
       <section class="mb-0 night-row">
         <strong>Night</strong>:<a class="step" @click="stepNight(-1)"
           :class="{'text-secondary': data.night === 1}">&minus;</a><span class="night-value"
-          x-text="data.night"></span><a class="step" @click="stepNight(1)">+</a>
+          x-text="data.night"></span><a class="step" @click="stepNight(1)"
+          :class="{'text-secondary': data.night === nightMax}">+</a>
         <a class="step caret" @click="showOrder = !showOrder" :class="{collapsed: !showOrder}"></a>
         <section class="night-order mb-0" :class="{collapsed: !showOrder}">
           <div class="night-order-inner">

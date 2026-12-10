@@ -1,5 +1,6 @@
 (() => {
   const ROLE_GROUPS = ['townsfolk', 'outsider', 'minion', 'demon'];
+  const NIGHT_MAX = 20;
   const BOTC = {
     roleCounts: {
       5: [3, 0, 1, 1], // Townsfolk, Outsider, Minion, Demon
@@ -377,6 +378,7 @@
       return {
         data: isSquare ? JSON.parse(DATA_JSON) : this.$persist(JSON.parse(DATA_JSON)),
         isSquare,
+        nightMax: NIGHT_MAX,
         isOnline: false,
         showSetupModal: false,
         showOrder: true,
@@ -580,7 +582,8 @@
           return text.replace(/[\s\*]/g, '');
         },
         stepNight(direction) {
-          this.data.night = Math.max(1, this.data.night + (direction > 0 ? 1 : -1));
+          const next = this.data.night + (direction > 0 ? 1 : -1);
+          this.data.night = Math.min(NIGHT_MAX, Math.max(1, next));
         },
         shuffleRoles() {
           if (!confirm('Shuffle roles and markers?')) return;
@@ -705,7 +708,7 @@
 
           // Page state and purpose
           this.showSetupModal = !this.data.players.length || !this.data.set;
-          if (!this.data.night || this.data.night < 1) this.data.night = 1;
+          this.data.night = Math.min(NIGHT_MAX, Math.max(1, this.data.night || 1));
           delete this.data.prompter; // Prompter state is no longer persisted
           delete this.data.sharer; // Sharer state is no longer persisted
           this.data.players.forEach((player) => (player.addedMarker = null)); // Transient UI pick
