@@ -325,11 +325,6 @@
     set: null,
     night: 1,
     players: [],
-    sharer: {
-      active: false,
-      show: false,
-      index: 0,
-    },
   });
   const PLAYER_JSON = JSON.stringify({
     initial: '',
@@ -381,6 +376,11 @@
         prompter: {
           active: false,
           message: null,
+        },
+        sharer: {
+          active: false,
+          show: false,
+          index: 0,
         },
         prompts: PROMPTS,
         playerCountInput: 7,
@@ -599,19 +599,19 @@
             return;
           }
           if (!confirm('Start sharing roles?')) return;
-          this.data.sharer.active = true;
+          this.sharer.active = true;
         },
         sharerNext() {
-          if (this.data.sharer.show) {
-            this.data.sharer.index++;
-            this.data.sharer.show = false;
-          } else if (this.data.sharer.index >= this.data.players.length) {
+          if (this.sharer.show) {
+            this.sharer.index++;
+            this.sharer.show = false;
+          } else if (this.sharer.index >= this.data.players.length) {
             if (!confirm('Finish sharing and close the sharer?')) return;
-            this.data.sharer.active = false;
-            this.data.sharer.show = false;
-            this.data.sharer.index = 0;
+            this.sharer.active = false;
+            this.sharer.show = false;
+            this.sharer.index = 0;
           } else {
-            this.data.sharer.show = true;
+            this.sharer.show = true;
           }
         },
         togglePrompter() {
@@ -676,6 +676,8 @@
           this.showSetupModal = !this.data.players.length || !this.data.set;
           if (!this.data.night || this.data.night < 1) this.data.night = 1;
           delete this.data.prompter; // Prompter state is no longer persisted
+          delete this.data.sharer; // Sharer state is no longer persisted
+          this.data.players.forEach((player) => (player.addedMarker = null)); // Transient UI pick
         },
       };
     });

@@ -134,26 +134,26 @@
     </div>
   </main>
 
-  <div class="sharer" x-show="data.sharer.active">
+  <div class="sharer" x-show="sharer.active">
     <div class="container pt-2">
       <h5>Sharer</h5>
       <article>
-        <div x-show="data.sharer.index &lt; data.players.length">
-          <div x-show="!data.sharer.show">
+        <div x-show="sharer.index &lt; data.players.length">
+          <div x-show="!sharer.show">
             <div class="mb-1">
-              Pass the device to <strong>P<span x-text="data.sharer.index + 1"></span></strong>.
+              Pass the device to <strong>P<span x-text="sharer.index + 1"></span></strong>.
             </div>
             <div>Press Next to reveal it.</div>
           </div>
-          <div x-show="data.sharer.show">
+          <div x-show="sharer.show">
             <div class="mb-1">
-              Hello <strong>P<span x-text="data.sharer.index + 1"></span></strong>, you are the
-              <strong x-text="data.players[data.sharer.index]?.role"></strong>.
+              Hello <strong>P<span x-text="sharer.index + 1"></span></strong>, you are the
+              <strong x-text="data.players[sharer.index]?.role"></strong>.
             </div>
             <div>Press Next to hide it.</div>
           </div>
         </div>
-        <div x-show="data.sharer.index &gt;= data.players.length">
+        <div x-show="sharer.index &gt;= data.players.length">
           <div class="mb-1">All roles shared.</div>
           <div>Return the device to the <strong>Storyteller</strong>.</div>
         </div>
