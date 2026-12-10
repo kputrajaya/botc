@@ -617,7 +617,7 @@
           for (const player of this.data.players) {
             // Lunatic shares Demon's role, so a pair is expected
             if (player.group === 'demon' && player.markers.includes('Is Lunatic')) continue;
-            if (roles.has(player.role)) duplicate ??= player.role;
+            if (roles.has(player.role)) duplicate = duplicate || player.role;
             else roles.add(player.role);
           }
           if (roles.has('Drunk')) {
