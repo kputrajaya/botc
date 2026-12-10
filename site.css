@@ -410,6 +410,10 @@ details summary {
   }
 }
 
+.notyf__toast {
+  font-size: 0.8rem;
+}
+
 .tutorial-page {
   max-width: 1280px;
   padding-inline: var(--pico-spacing);
