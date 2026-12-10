@@ -36,13 +36,13 @@
 <body x-data="botc" x-cloak data-view="grimoire">
   <main class="container">
     <div>
-      <a href="files/tutorial.html" target="_blank" title="Tutorial">
+      <a href="tutorial.html" target="_blank" title="Tutorial">
         <h1 class="inline-block">Grimoire</h1>
       </a>
       <span class="float-right">
-        <a :href="`files/${data.set}.pdf`" title="Copy aid link" @click.prevent="copyLink($event, 'Aid')">Aid</a>
+        <button type="button" class="link" @click="aidLink()" title="Copy aid link">Aid</button>
         <span>·</span>
-        <a :href="squareLink()" title="Copy square link" @click.prevent="squareLinkClick()">Square</a>
+        <button type="button" class="link" @click="squareLink()" title="Copy square link">Square</button>
       </span>
     </div>
     <div class="grimoire">
@@ -93,7 +93,8 @@
               </fieldset>
               <small class="markers">
                 <template x-for="marker in player.markers">
-                  <kbd x-text="formatMarker(marker)" @click="removeMarker(player, marker)" title="Remove marker"></kbd>
+                  <kbd x-text="formatMarker(marker)" @click="removeMarker(player, marker)" role="button" tabindex="0"
+                    title="Remove marker"></kbd>
                 </template>
               </small>
             </section>
@@ -112,11 +113,12 @@
       </section>
       <section><strong>Votes needed</strong>:<span class="val" x-text="requiredVoteCount"></span></section>
       <section class="mb-0 night-row">
-        <strong>Night</strong>:<a class="step" @click="stepNight(-1)"
-          :class="{'text-secondary': data.night === 1}">&minus;</a><span class="night-value"
-          x-text="data.night"></span><a class="step" @click="stepNight(1)"
-          :class="{'text-secondary': data.night === nightMax}">+</a>
-        <a class="step caret" @click="showOrder = !showOrder" :class="{collapsed: !showOrder}"></a>
+        <strong>Night</strong>:<button type="button" class="link step" @click="stepNight(-1)"
+          :class="{'text-secondary': data.night === 1}" aria-label="Previous night">&minus;</button><span
+          class="night-value" x-text="data.night"></span><button type="button" class="link step" @click="stepNight(1)"
+          :class="{'text-secondary': data.night === nightMax}" aria-label="Next night">+</button>
+        <button type="button" class="link step caret" @click="showOrder = !showOrder" :class="{collapsed: !showOrder}"
+          :aria-expanded="showOrder" aria-label="Toggle night order"></button>
         <section class="night-order mb-0" :class="{collapsed: !showOrder}">
           <div class="night-order-inner">
             <ul class="mb-0">
@@ -129,13 +131,13 @@
       </section>
     </article>
     <div class="text-center">
-      <a @click="shuffleRoles()">Shuffle</a>
+      <button type="button" class="link" @click="shuffleRoles()">Shuffle</button>
       ·
-      <a @click="toggleSharer()">Share</a>
+      <button type="button" class="link" @click="toggleSharer()">Share</button>
       ·
-      <a @click="togglePrompter()">Prompter</a>
+      <button type="button" class="link" @click="togglePrompter()">Prompter</button>
       ·
-      <a class="text-danger" @click="reset()">Reset</a>
+      <button type="button" class="link text-danger" @click="reset()">Reset</button>
     </div>
   </main>
 
@@ -204,7 +206,8 @@
       </template>
     </div>
   </div>
-  <div class="prompter prompter-message" x-show="prompter.message" @click="promptSet(null)">
+  <div class="prompter prompter-message" x-show="prompter.message" @click="promptSet(null)" role="button" tabindex="0"
+    aria-label="Dismiss prompt">
     <span x-text="prompter.message"></span>
   </div>
 

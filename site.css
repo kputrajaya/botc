@@ -1,11 +1,14 @@
 /* Base */
 
 :root {
-  /* Role groups: single source for player buttons and the role split */
-  --role-townsfolk: #0172AD; /* Azure 550 */
-  --role-outsider: #007A50; /* Jade 550 */
-  --role-minion: #7A4400; /* Pumpkin 650 */
-  --role-demon: #9B2318; /* Red 650 */
+  /* Azure 550 */
+  --role-townsfolk: #0172AD;
+  /* Jade 550 */
+  --role-outsider: #007A50;
+  /* Pumpkin 650 */
+  --role-minion: #7A4400;
+  /* Red 650 */
+  --role-demon: #9B2318;
 }
 
 * {
@@ -66,18 +69,23 @@ details summary {
 .mt-2 {
   margin-top: var(--pico-block-spacing-vertical);
 }
+
 .mb-0 {
   margin-bottom: 0;
 }
+
 .mb-1 {
   margin-bottom: calc(var(--pico-block-spacing-vertical) / 2);
 }
+
 .mb-2 {
   margin-bottom: var(--pico-block-spacing-vertical);
 }
+
 .pt-2 {
   padding-top: var(--pico-block-spacing-vertical);
 }
+
 .pb-2 {
   padding-bottom: var(--pico-block-spacing-vertical);
 }
@@ -86,12 +94,34 @@ details summary {
   font-size: 1.5625rem !important;
 }
 
+.link {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pico-primary);
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+}
+
+.link:hover {
+  color: var(--pico-primary-hover);
+}
+
 .text-danger {
-  color: #C52F21; /* Red 550 */
+  color: #C52F21;
+  /* Red 550 */
   text-decoration-color: #C52F21;
 }
+
 .text-secondary {
-  color: #4D535E; /* Zinc 650 */
+  color: #4D535E;
+  /* Zinc 650 */
   text-decoration-color: #4D535E;
 }
 
@@ -117,24 +147,29 @@ details summary {
   margin-left: 0.5em;
 }
 
-.role-counts > .townsfolk {
+.role-counts>.townsfolk {
   --role-color: var(--role-townsfolk);
 }
-.role-counts > .outsider {
+
+.role-counts>.outsider {
   --role-color: var(--role-outsider);
 }
-.role-counts > .minion {
+
+.role-counts>.minion {
   --role-color: var(--role-minion);
 }
-.role-counts > .demon {
+
+.role-counts>.demon {
   --role-color: var(--role-demon);
 }
-.role-counts > span {
+
+.role-counts>span {
   /* Always dark UI: raise lightness, keep the group colour's hue and chroma */
   color: var(--role-color);
   color: oklch(from var(--role-color) calc(l + 0.2) c h);
 }
-.role-counts > span + span::before {
+
+.role-counts>span+span::before {
   content: '·';
   margin: 0 0.32em;
   color: var(--pico-color);
@@ -150,55 +185,67 @@ details summary {
   grid-row-gap: 0;
 }
 
-.player > * {
+.player>* {
   width: auto;
   height: auto !important;
   padding: 0.5em !important;
   font-size: 0.8rem;
   flex: initial !important;
 }
-.player > select {
+
+.player>select {
   background-image: none;
 }
-.player > .number {
+
+.player>.number {
   width: 2.4em;
   padding: 0 !important;
-  background: #4D535E; /* Zinc 650 */
+  background: #4D535E;
+  /* Zinc 650 */
   border: 0;
   opacity: 1;
   white-space: nowrap;
   overflow: hidden;
 }
-.town-square .player > .number {
+
+.town-square .player>.number {
   width: 4em;
 }
-.player > .number.townsfolk {
+
+.player>.number.townsfolk {
   background: var(--role-townsfolk);
 }
-.player > .number.outsider {
+
+.player>.number.outsider {
   background: var(--role-outsider);
 }
-.player > .number.minion {
+
+.player>.number.minion {
   background: var(--role-minion);
 }
-.player > .number.demon {
+
+.player>.number.demon {
   background: var(--role-demon);
 }
-.player > .status {
+
+.player>.status {
   width: 2.75em;
   padding: 0 0.64em !important;
 }
-.player > .choose-role {
+
+.player>.choose-role {
   width: 0;
   white-space: nowrap;
   overflow: hidden;
   flex: 1 1 auto !important;
 }
-.player > .add-marker {
+
+.player>.add-marker {
   width: 2.75em;
   padding: 0 0.64em !important;
 }
-.player > .add-marker option {
+
+.player>.add-marker option {
   text-align: left;
 }
 
@@ -206,21 +253,31 @@ details summary {
   margin-top: calc(var(--pico-spacing) * -1);
   font-size: 0;
 }
-.markers > kbd {
+
+.markers>kbd {
   margin: calc(var(--pico-spacing) * 0.5) calc(var(--pico-spacing) * 0.5) 0 0;
   padding: calc(var(--pico-spacing) * 0.2) calc(var(--pico-spacing) * 0.25);
   font-size: 0.64rem;
   font-weight: 400;
   cursor: pointer;
   transform: scaleY(1.06);
+  border: 0;
+  border-radius: var(--pico-border-radius);
+  background-color: var(--pico-code-kbd-background-color);
+  color: var(--pico-code-kbd-color);
+  font-family: var(--pico-font-family-monospace);
+  line-height: initial;
+  vertical-align: baseline;
 }
 
 .night-row {
   user-select: none;
 }
+
 .night-value {
   user-select: none;
 }
+
 .night-order {
   clear: both;
   display: grid;
@@ -228,18 +285,23 @@ details summary {
   transition: grid-template-rows 0.18s ease;
   user-select: text;
 }
+
 .night-order-inner {
   overflow: hidden;
 }
+
 .night-order li {
   font-size: 0.8rem;
 }
-.night-order-inner > ul {
+
+.night-order-inner>ul {
   padding-top: 0.5em;
 }
-.night-row > .step {
+
+.night-row>.step {
   user-select: none;
 }
+
 .night-order.collapsed {
   grid-template-rows: 0fr;
 }
@@ -248,6 +310,7 @@ details summary {
   float: right;
   padding: 0.33rem 0 0.33rem 0.6rem;
 }
+
 .caret::after {
   content: "";
   display: block;
@@ -260,6 +323,7 @@ details summary {
   transform: rotate(0);
   transition: transform var(--pico-transition);
 }
+
 .caret.collapsed::after {
   transform: rotate(-90deg);
 }
@@ -267,6 +331,7 @@ details summary {
 .town-square-legend li {
   font-size: 0.8rem;
 }
+
 .town-square-legend ul {
   padding-top: 0.5em;
 }
@@ -281,9 +346,11 @@ details summary {
   bottom: 0;
   left: 0;
 }
+
 .prompter article {
   padding-bottom: 0;
 }
+
 .prompter button {
   width: 100%;
   padding: calc(var(--pico-spacing) * 0.3) calc(var(--pico-spacing) * 0.5);
@@ -291,15 +358,18 @@ details summary {
   white-space: nowrap;
   overflow: hidden;
 }
-.prompter button > div {
+
+.prompter button>div {
   white-space: nowrap;
   overflow: hidden;
 }
+
 .prompter button.pick {
   background-color: #EBBB49;
   border-color: #EBBB49;
   color: #1C1917;
 }
+
 .prompter .prompter-close {
   float: right;
   width: 1.5rem;
@@ -313,6 +383,7 @@ details summary {
   background-repeat: no-repeat;
   cursor: pointer;
 }
+
 .prompter-message {
   font-size: clamp(2.2rem, 9vw + 0.4rem, 3.6rem);
   font-weight: 700;
@@ -324,12 +395,17 @@ details summary {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   z-index: 3;
   cursor: pointer;
   user-select: none;
 }
+
 @media (max-aspect-ratio: 1/1) {
-  .prompter-message > span {
+  .prompter-message>span {
     transform: rotate(-90deg);
   }
 }
@@ -348,6 +424,6 @@ details summary {
   font-size: 0.9rem;
 }
 
-.tutorial > :last-child {
+.tutorial> :last-child {
   margin-bottom: 0;
 }

@@ -679,10 +679,11 @@
           this.promptRoles = [];
           this.prompter.message = message;
         },
-        squareLink() {
-          return new URL(`square.html${window.location.search}`, window.location.href).href;
+        aidLink() {
+          copyText(new URL(`files/${this.data.set}.pdf`, window.location.href).href);
+          notyf.success('Aid link copied');
         },
-        squareLinkClick() {
+        squareLink() {
           // Start syncing under a new random key on first click
           if (!this.isOnline) {
             const url = new URL(window.location.href);
@@ -690,14 +691,8 @@
             history.replaceState(null, '', url);
             this.startSync();
           }
-          copyText(this.squareLink());
+          copyText(new URL(`square.html${window.location.search}`, window.location.href).href);
           notyf.success('Square link copied');
-        },
-        copyLink(e, label) {
-          const link = e.currentTarget.href;
-          if (!link) return;
-          copyText(link);
-          notyf.success(`${label} link copied`);
         },
         reset() {
           if (!confirm('Reset the game and clear all data?')) return;
