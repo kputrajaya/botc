@@ -678,6 +678,13 @@
           delete this.data.prompter; // Prompter state is no longer persisted
           delete this.data.sharer; // Sharer state is no longer persisted
           this.data.players.forEach((player) => (player.addedMarker = null)); // Transient UI pick
+
+          // Guard against an accidental reload mid-share revealing the grimoire
+          window.addEventListener('beforeunload', (e) => {
+            if (!this.sharer.active) return;
+            e.preventDefault();
+            e.returnValue = 'Finish sharing and close the sharer?';
+          });
         },
       };
     });
