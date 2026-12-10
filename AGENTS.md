@@ -39,6 +39,6 @@ data.players[]    — {initial, status, role, group, markers[], addedMarker}
 - `BOTC.sets` — 5 editions, each with `{name, roles{townsfolk[], outsider[], minion[], demon[]}}`
 - `BOTC.orders` — `{firstNight[], otherNights[]}` — ordered role action sequences for night phases
 
-**Real-time sync:** Grimoire publishes state changes to `wss://pubsub.h.kvn.pt`; Town Square subscribes. Multi-device play where ST controls one device, players view another.
+**Real-time sync:** Grimoire publishes state changes to `wss://pubsub.h.kvn.pt`; Town Square subscribes. Multi-device play where ST controls one device, players view another. The `k` URL param selects the channel; when absent, the first **Square** click generates a random 10-character key, writes it into the URL via `history.replaceState`, and starts publishing.
 
 **Role sharing flow:** `sharer` is a state machine — ST steps through players sequentially, briefly revealing each player's role on the shared screen.

@@ -365,6 +365,12 @@
       return false;
     };
 
+    const randomKey = (length) => {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const values = crypto.getRandomValues(new Uint8Array(length));
+      return Array.from(values, (v) => chars[v % chars.length]).join('');
+    };
+
     Alpine.data('botc', function () {
       return {
         data: this.$persist(JSON.parse(DATA_JSON)),
@@ -648,6 +654,17 @@
         squareLink() {
           return `square.html${window.location.search}`;
         },
+        squareLinkClick() {
+          // Start syncing under a new random key on first click
+          if (!this.isOnline) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('k', randomKey(10));
+            history.replaceState(null, '', url);
+            this.startSync();
+          }
+          copyText(this.squareLink());
+          notyf.success('Square link copied');
+        },
         copyLink(e, label) {
           const link = e.currentTarget.href;
           if (!link) return;
@@ -662,17 +679,21 @@
         },
 
         // Initialization
-        init() {
+        startSync() {
           const ps = new PubSub({
             host: 'wss://pubsub.h.kvn.pt',
             appKey: 'botc',
             getData: () => this.data,
             setData: (data) => (this.data = data),
+            onOpen: () => ps.pub(),
           });
           this.$watch('data', ps.pub);
+          this.isOnline = ps.active;
+        },
+        init() {
+          this.startSync();
 
           // Page state and purpose
-          this.isOnline = ps.active;
           this.showSetupModal = !this.data.players.length || !this.data.set;
           if (!this.data.night || this.data.night < 1) this.data.night = 1;
           delete this.data.prompter; // Prompter state is no longer persisted

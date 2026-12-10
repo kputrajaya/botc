@@ -41,9 +41,8 @@
       </a>
       <span class="float-right">
         <a :href="`files/${data.set}.pdf`" title="Copy aid link" @click.prevent="copyLink($event, 'Aid')">Aid</a>
-        <span x-show="isOnline">·</span>
-        <a :href="squareLink()" title="Copy square link" @click.prevent="copyLink($event, 'Square')"
-          x-show="isOnline">Square</a>
+        <span>·</span>
+        <a :href="squareLink()" title="Copy square link" @click.prevent="squareLinkClick()">Square</a>
       </span>
     </div>
     <div class="grimoire">
