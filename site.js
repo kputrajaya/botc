@@ -330,10 +330,6 @@
       show: false,
       index: 0,
     },
-    prompter: {
-      active: false,
-      message: null,
-    },
   });
   const PLAYER_JSON = JSON.stringify({
     initial: '',
@@ -382,6 +378,10 @@
         showOrder: true,
         promptPhrase: null,
         promptRoles: [],
+        prompter: {
+          active: false,
+          message: null,
+        },
         prompts: PROMPTS,
         playerCountInput: 7,
         setInput: 'tb',
@@ -615,7 +615,7 @@
           }
         },
         togglePrompter() {
-          this.data.prompter.active = !this.data.prompter.active;
+          this.prompter.active = !this.prompter.active;
         },
         promptClickPhrase(kind) {
           const config = PROMPTS[kind];
@@ -643,7 +643,7 @@
         promptSet(message, kind = null) {
           this.promptPhrase = kind;
           this.promptRoles = [];
-          this.data.prompter.message = message;
+          this.prompter.message = message;
         },
         squareLink() {
           return `square.html${window.location.search}`;
@@ -675,6 +675,7 @@
           this.isOnline = ps.active;
           this.showSetupModal = !this.data.players.length || !this.data.set;
           if (!this.data.night || this.data.night < 1) this.data.night = 1;
+          delete this.data.prompter; // Prompter state is no longer persisted
         },
       };
     });

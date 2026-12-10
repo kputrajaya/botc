@@ -162,7 +162,7 @@
     </div>
   </div>
 
-  <div class="prompter" x-show="data.prompter.active">
+  <div class="prompter" x-show="prompter.active">
     <div class="container pt-2">
       <div>
         <h5 class="inline-block">Prompter</h5>
@@ -198,8 +198,8 @@
       </template>
     </div>
   </div>
-  <div class="prompter prompter-message" x-show="data.prompter.message" @click="promptSet(null)">
-    <span x-text="data.prompter.message"></span>
+  <div class="prompter prompter-message" x-show="prompter.message" @click="promptSet(null)">
+    <span x-text="prompter.message"></span>
   </div>
 
   <dialog open x-show="showSetupModal">

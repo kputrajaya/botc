@@ -32,8 +32,8 @@ Both share `site.js` as a single Alpine.js component (`x-data="botc"`).
 data.set          — active edition (TB, BMR, SV, NGJ, OTI)
 data.players[]    — {initial, status, role, group, markers[], addedMarker}
 data.sharer       — {active, show, index} — sequential role reveal state machine
-data.prompter     — {active, message} — ST night phase prompts
 ```
+`data.prompter` (`{active, message}`, ST night-phase prompts) is component state in `site.js`, deliberately not persisted or synced.
 
 **Static game data** in `site.js`:
 - `BOTC.roleCounts` — maps player count (5–15) → `[Townsfolk, Outsider, Minion, Demon]`
