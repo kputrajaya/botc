@@ -17,8 +17,8 @@
     },
     orders: {
       firstNight: [
-        'Philosopher',
         'Kazali',
+        'Philosopher',
         'Alchemist',
         'Poppy Grower',
         'Yaggababble',
@@ -26,6 +26,7 @@
         '(Minion info)',
         'Snitch',
         'Lunatic',
+        'Summoner',
         '(Demon info)',
         'King',
         'Sailor',
@@ -88,6 +89,7 @@
         'Courtier',
         'Innkeeper',
         'Gambler',
+        'Acrobat',
         'Snake Charmer',
         'Monk',
         "Devil's Advocate",
@@ -121,27 +123,22 @@
         'Assassin',
         'Godfather',
         'Gossip',
+        'Hatter',
+        'Barber',
         'Sweetheart',
+        'Sage',
         'Banshee',
         'Professor',
         'Choirboy',
         'Huntsman',
         'Damsel',
-        'Grandmother',
-        'Ravenkeeper',
-        'Empath',
-        'Balloonist',
-        'King',
-        'Bounty Hunter',
-        'Nightwatchman',
-        'Acrobat',
-        'Hatter',
-        'Barber',
-        'Sage',
         'Amnesiac',
         'Farmer',
         'Tinker',
         'Moonchild',
+        'Grandmother',
+        'Ravenkeeper',
+        'Empath',
         'Fortune Teller',
         'Undertaker',
         'Dreamer',
@@ -150,7 +147,11 @@
         'Oracle',
         'Seamstress',
         'Juggler',
+        'Balloonist',
         'Village Idiot',
+        'King',
+        'Bounty Hunter',
+        'Nightwatchman',
         'Cult Leader',
         'Butler',
         'Spy',
@@ -221,7 +222,7 @@
       Vortox: ['Dead'],
       Washerwoman: ['Townsfolk', 'Wrong'],
       Zombuul: ['Died Today', 'Dead'],
-      '': ['Is The Drunk', 'Good*', 'Evil*'],
+      '': ['Is The Drunk', 'Is The Lunatic', 'Good*', 'Evil*'],
     },
     sets: {
       tb: {
@@ -265,7 +266,7 @@
             'Pacifist',
             'Fool',
           ],
-          outsider: ['Tinker', 'Moonchild', 'Goon', 'Lunatic'],
+          outsider: ['Tinker', 'Moonchild', 'Goon'], // + Drunk, + Lunatic (markers)
           minion: ['Godfather', "Devil's Advocate", 'Assassin', 'Mastermind'],
           demon: ['Zombuul', 'Pukka', 'Shabaloth', 'Po'],
         },
@@ -613,10 +614,9 @@
             return;
           }
           if (new Set(roles).size < this.data.players.length) {
-            notyf.error('Roles are not unique!');
-            return;
-          }
-          if (!confirm('Start sharing roles?')) return;
+            // Legit duplicates: a Lunatic shares the Demon's role
+            if (!confirm('Roles are not unique (Lunatic?). Start sharing anyway?')) return;
+          } else if (!confirm('Start sharing roles?')) return;
           this.sharer.active = true;
         },
         sharerNext() {
