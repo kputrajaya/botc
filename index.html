@@ -122,7 +122,7 @@
           <div class="night-order-inner">
             <ul class="mb-0">
               <template x-for="role in currentNightOrder">
-                <li :class="{'text-secondary line-through': !role.active }" x-text="role.name"></li>
+                <li :class="{'text-secondary': !role.active }" x-text="role.name"></li>
               </template>
             </ul>
           </div>
