@@ -1,5 +1,13 @@
 /* Base */
 
+:root {
+  /* Role groups: single source for player buttons and the role split */
+  --role-townsfolk: #0172AD; /* Azure 550 */
+  --role-outsider: #007A50; /* Jade 550 */
+  --role-minion: #7A4400; /* Pumpkin 650 */
+  --role-demon: #9B2318; /* Red 650 */
+}
+
 * {
   font-family: Arial, sans-serif;
   box-shadow: none !important;
@@ -114,16 +122,20 @@ details summary {
 }
 
 .role-counts > .townsfolk {
-  color: light-dark(#0172AD, #4fc3f7); /* Azure 550 / 300 */
+  --role-color: var(--role-townsfolk);
 }
 .role-counts > .outsider {
-  color: light-dark(#007A50, #3ddc97); /* Jade 550 / 350 */
+  --role-color: var(--role-outsider);
 }
 .role-counts > .minion {
-  color: light-dark(#7A4400, #f0a95c); /* Pumpkin 650 / 400 */
+  --role-color: var(--role-minion);
 }
 .role-counts > .demon {
-  color: light-dark(#9B2318, #ff7b6b); /* Red 650 / 400 */
+  --role-color: var(--role-demon);
+}
+.role-counts > span {
+  /* Always dark UI: lighten the group colour for text contrast */
+  color: color-mix(in srgb, var(--role-color) 45%, white);
 }
 .role-counts > span + span::before {
   content: '·';
@@ -164,16 +176,16 @@ details summary {
   width: 4em;
 }
 .player > .number.townsfolk {
-  background: #0172AD; /* Azure 550 */
+  background: var(--role-townsfolk);
 }
 .player > .number.outsider {
-  background: #007A50; /* Jade 550 */
+  background: var(--role-outsider);
 }
 .player > .number.minion {
-  background: #7A4400; /* Pumpkin 650 */
+  background: var(--role-minion);
 }
 .player > .number.demon {
-  background: #9B2318; /* Red 650 */
+  background: var(--role-demon);
 }
 .player > .status {
   width: 2.75em;
