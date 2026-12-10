@@ -541,7 +541,7 @@
           } else if ((isAlphabet && initial.length === 1) || !initial) {
             player.initial = initial;
           } else {
-            notyf.error(`Enter 1 letter, or ${this.data.players.length} letters to fill everyone.`);
+            notyf.error(`Enter 1 letter or ${this.data.players.length} to fill all.`);
           }
         },
         changeRole(player) {
@@ -612,20 +612,24 @@
         },
         toggleSharer() {
           // Validate and prompt action
-          const unmarkedRoles = this.data.players
-            .filter((p) => p.group !== 'demon' || !p.markers.includes('Is Lunatic'))
-            .map((p) => p.role);
-          const uniqueRoles = new Set(unmarkedRoles);
-          if (uniqueRoles.has('Drunk')) {
-            notyf.error('Set Drunk to the role they believe.');
+          const roles = new Set();
+          let duplicate;
+          for (const player of this.data.players) {
+            // Lunatic shares Demon's role, so a pair is expected
+            if (player.group === 'demon' && player.markers.includes('Is Lunatic')) continue;
+            if (roles.has(player.role)) duplicate ??= player.role;
+            else roles.add(player.role);
+          }
+          if (roles.has('Drunk')) {
+            notyf.error("Set Drunk to believed role.");
             return;
           }
-          if (uniqueRoles.has('Lunatic')) {
-            notyf.error('Set Lunatic to the role they believe.');
+          if (roles.has('Lunatic')) {
+            notyf.error("Set Lunatic to believed role.");
             return;
           }
-          if (uniqueRoles.size !== unmarkedRoles.length) {
-            notyf.error('Duplicate roles detected.');
+          if (duplicate) {
+            notyf.error(`Duplicate: ${duplicate}`);
             return;
           }
           if (!confirm('Start sharing roles?')) return;
