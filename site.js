@@ -326,15 +326,6 @@
     set: null,
     night: 1,
     players: [],
-    sharer: {
-      active: false,
-      show: false,
-      index: 0,
-    },
-    prompter: {
-      active: false,
-      message: null,
-    },
   });
   const PLAYER_JSON = JSON.stringify({
     initial: '',
@@ -375,6 +366,12 @@
       return false;
     };
 
+    const randomKey = (length) => {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const values = crypto.getRandomValues(new Uint8Array(length));
+      return Array.from(values, (v) => chars[v % chars.length]).join('');
+    };
+
     Alpine.data('botc', function () {
       const isSquare = document.body.dataset.view === 'square';
       return {
@@ -385,6 +382,15 @@
         showOrder: true,
         promptPhrase: null,
         promptRoles: [],
+        prompter: {
+          active: false,
+          message: null,
+        },
+        sharer: {
+          active: false,
+          show: false,
+          index: 0,
+        },
         prompts: PROMPTS,
         playerCountInput: 7,
         setInput: 'tb',
@@ -608,23 +614,23 @@
             return;
           }
           if (!confirm('Start sharing roles?')) return;
-          this.data.sharer.active = true;
+          this.sharer.active = true;
         },
         sharerNext() {
-          if (this.data.sharer.show) {
-            this.data.sharer.index++;
-            this.data.sharer.show = false;
-          } else if (this.data.sharer.index >= this.data.players.length) {
+          if (this.sharer.show) {
+            this.sharer.index++;
+            this.sharer.show = false;
+          } else if (this.sharer.index >= this.data.players.length) {
             if (!confirm('Finish sharing and close the sharer?')) return;
-            this.data.sharer.active = false;
-            this.data.sharer.show = false;
-            this.data.sharer.index = 0;
+            this.sharer.active = false;
+            this.sharer.show = false;
+            this.sharer.index = 0;
           } else {
-            this.data.sharer.show = true;
+            this.sharer.show = true;
           }
         },
         togglePrompter() {
-          this.data.prompter.active = !this.data.prompter.active;
+          this.prompter.active = !this.prompter.active;
         },
         promptClickPhrase(kind) {
           const config = PROMPTS[kind];
@@ -652,10 +658,21 @@
         promptSet(message, kind = null) {
           this.promptPhrase = kind;
           this.promptRoles = [];
-          this.data.prompter.message = message;
+          this.prompter.message = message;
         },
         squareLink() {
-          return `square.html${window.location.search}`;
+          return new URL(`square.html${window.location.search}`, window.location.href).href;
+        },
+        squareLinkClick() {
+          // Start syncing under a new random key on first click
+          if (!this.isOnline) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('k', randomKey(10));
+            history.replaceState(null, '', url);
+            this.startSync();
+          }
+          copyText(this.squareLink());
+          notyf.success('Square link copied');
         },
         copyLink(e, label) {
           const link = e.currentTarget.href;
@@ -671,20 +688,34 @@
         },
 
         // Initialization
-        init() {
+        startSync() {
           const ps = new PubSub({
             host: 'wss://pubsub.h.kvn.pt',
             appKey: 'botc',
             readOnly: this.isSquare,
             getData: () => this.data,
             setData: (data) => (this.data = data),
+            onOpen: () => ps.pub(),
           });
           this.$watch('data', ps.pub);
+          this.isOnline = ps.active;
+        },
+        init() {
+          this.startSync();
 
           // Page state and purpose
-          this.isOnline = ps.active;
           this.showSetupModal = !this.data.players.length || !this.data.set;
           if (!this.data.night || this.data.night < 1) this.data.night = 1;
+          delete this.data.prompter; // Prompter state is no longer persisted
+          delete this.data.sharer; // Sharer state is no longer persisted
+          this.data.players.forEach((player) => (player.addedMarker = null)); // Transient UI pick
+
+          // Guard against an accidental reload mid-share revealing the grimoire
+          window.addEventListener('beforeunload', (e) => {
+            if (!this.sharer.active) return;
+            e.preventDefault();
+            e.returnValue = 'Finish sharing and close the sharer?';
+          });
         },
       };
     });

@@ -41,9 +41,8 @@
       </a>
       <span class="float-right">
         <a :href="`files/${data.set}.pdf`" title="Copy aid link" @click.prevent="copyLink($event, 'Aid')">Aid</a>
-        <span x-show="isOnline">·</span>
-        <a :href="squareLink()" title="Copy square link" @click.prevent="copyLink($event, 'Square')"
-          x-show="isOnline">Square</a>
+        <span>·</span>
+        <a :href="squareLink()" title="Copy square link" @click.prevent="squareLinkClick()">Square</a>
       </span>
     </div>
     <div class="grimoire">
@@ -140,26 +139,26 @@
     </div>
   </main>
 
-  <div class="sharer" x-show="data.sharer.active">
+  <div class="sharer" x-show="sharer.active">
     <div class="container pt-2">
       <h5>Sharer</h5>
       <article>
-        <div x-show="data.sharer.index &lt; data.players.length">
-          <div x-show="!data.sharer.show">
+        <div x-show="sharer.index &lt; data.players.length">
+          <div x-show="!sharer.show">
             <div class="mb-1">
-              Pass the device to <strong>P<span x-text="data.sharer.index + 1"></span></strong>.
+              Pass the device to <strong>P<span x-text="sharer.index + 1"></span></strong>.
             </div>
             <div>Press Next to reveal it.</div>
           </div>
-          <div x-show="data.sharer.show">
+          <div x-show="sharer.show">
             <div class="mb-1">
-              Hello <strong>P<span x-text="data.sharer.index + 1"></span></strong>, you are the
-              <strong x-text="data.players[data.sharer.index]?.role"></strong>.
+              Hello <strong>P<span x-text="sharer.index + 1"></span></strong>, you are the
+              <strong x-text="data.players[sharer.index]?.role"></strong>.
             </div>
             <div>Press Next to hide it.</div>
           </div>
         </div>
-        <div x-show="data.sharer.index &gt;= data.players.length">
+        <div x-show="sharer.index &gt;= data.players.length">
           <div class="mb-1">All roles shared.</div>
           <div>Return the device to the <strong>Storyteller</strong>.</div>
         </div>
@@ -168,7 +167,7 @@
     </div>
   </div>
 
-  <div class="prompter" x-show="data.prompter.active">
+  <div class="prompter" x-show="prompter.active">
     <div class="container pt-2">
       <div>
         <h5 class="inline-block">Prompter</h5>
@@ -179,7 +178,7 @@
           <template x-for="(config, kind) in prompts" :key="kind">
             <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
               <button :class="{pick: promptPhrase === kind}" @click="promptClickPhrase(kind)"
-                x-text="promptPhrase === kind ? config.label + ' ' + promptRoles.length + '/' + config.max : config.label"></button>
+                x-text="config.label"></button>
             </div>
           </template>
           <div class="col-xs-4 col-sm-3 col-md-2 mb-2">
@@ -204,8 +203,8 @@
       </template>
     </div>
   </div>
-  <div class="prompter prompter-message" x-show="data.prompter.message" @click="promptSet(null)">
-    <span x-text="data.prompter.message"></span>
+  <div class="prompter prompter-message" x-show="prompter.message" @click="promptSet(null)">
+    <span x-text="prompter.message"></span>
   </div>
 
   <dialog open x-show="showSetupModal">

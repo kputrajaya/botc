@@ -31,15 +31,14 @@ Both share `site.js` as a single Alpine.js component (`x-data="botc"`).
 ```
 data.set          — active edition (TB, BMR, SV, NGJ, OTI)
 data.players[]    — {initial, status, role, group, markers[], addedMarker}
-data.sharer       — {active, show, index} — sequential role reveal state machine
-data.prompter     — {active, message} — ST night phase prompts
 ```
+`data.prompter` (`{active, message}`, ST night-phase prompts) and `data.sharer` (`{active, show, index}`, role-sharing flow) are component state in `site.js`, deliberately not persisted or synced. `addedMarker` lives on the player but is nulled on init.
 
 **Static game data** in `site.js`:
 - `BOTC.roleCounts` — maps player count (5–15) → `[Townsfolk, Outsider, Minion, Demon]`
 - `BOTC.sets` — 5 editions, each with `{name, roles{townsfolk[], outsider[], minion[], demon[]}}`
 - `BOTC.orders` — `{firstNight[], otherNights[]}` — ordered role action sequences for night phases
 
-**Real-time sync:** Grimoire publishes state changes to `wss://pubsub.h.kvn.pt`; Town Square subscribes. Multi-device play where ST controls one device, players view another.
+**Real-time sync:** Grimoire publishes state changes to `wss://pubsub.h.kvn.pt`; Town Square subscribes. Multi-device play where ST controls one device, players view another. The `k` URL param selects the channel; when absent, the first **Square** click generates a random 10-character key, writes it into the URL via `history.replaceState`, and starts publishing.
 
 **Role sharing flow:** `sharer` is a state machine — ST steps through players sequentially, briefly revealing each player's role on the shared screen.
