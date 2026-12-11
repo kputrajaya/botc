@@ -1,6 +1,6 @@
 (() => {
-  const ROLE_GROUPS = ['townsfolk', 'outsider', 'minion', 'demon'];
   const NIGHT_MAX = 20;
+  const ROLE_GROUPS = ['townsfolk', 'outsider', 'minion', 'demon'];
   const BOTC = {
     roleCounts: {
       5: [3, 0, 1, 1], // Townsfolk, Outsider, Minion, Demon
@@ -716,12 +716,6 @@
         },
         init() {
           this.startSync();
-
-          // Page state and purpose
-          this.data.night = Math.min(NIGHT_MAX, Math.max(1, this.data.night || 1));
-          delete this.data.prompter; // Prompter state is no longer persisted
-          delete this.data.sharer; // Sharer state is no longer persisted
-          this.data.players.forEach((player) => (player.addedMarker = null)); // Transient UI pick
 
           // Guard against an accidental reload mid-share revealing the grimoire
           window.addEventListener('beforeunload', (e) => {
