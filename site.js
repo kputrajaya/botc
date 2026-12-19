@@ -378,6 +378,7 @@
 
     Alpine.data('botc', function () {
       const isSquare = document.body.dataset.view === 'square';
+      let ps = null;
       return {
         data: isSquare ? JSON.parse(DATA_JSON) : this.$persist(JSON.parse(DATA_JSON)),
         isSquare,
@@ -684,13 +685,13 @@
           notyf.success('Aid link copied');
         },
         squareLink() {
-          // Start syncing under a new random key on first click
           if (!this.isOnline) {
             const url = new URL(window.location.href);
             url.searchParams.set('k', randomKey(10));
             history.replaceState(null, '', url);
             this.startSync();
           }
+          ps.pub();
           copyText(new URL(`square.html${window.location.search}`, window.location.href).href);
           notyf.success('Square link copied');
         },
@@ -703,13 +704,12 @@
 
         // Initialization
         startSync() {
-          const ps = new PubSub({
+          ps = new PubSub({
             host: 'wss://pubsub.h.kvn.pt',
             appKey: 'botc',
             readOnly: this.isSquare,
             getData: () => this.data,
             setData: (data) => (this.data = data),
-            onOpen: () => ps.pub(),
           });
           this.$watch('data', ps.pub);
           this.isOnline = ps.active;
