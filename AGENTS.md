@@ -42,3 +42,5 @@ data.players[]    — {initial, status, role, group, markers[], addedMarker}
 **Real-time sync:** Grimoire publishes state changes to `wss://pubsub.h.kvn.pt`; Town Square subscribes. Multi-device play where ST controls one device, players view another. The `k` URL param selects the channel; when absent, the first **Square** click generates a random 10-character key, writes it into the URL via `history.replaceState`, and starts publishing.
 
 **Role sharing flow:** `sharer` is a state machine — ST steps through players sequentially, briefly revealing each player's role on the shared screen.
+
+**Role setup flow:** `submitSetup()` intentionally collects the selected roles group-by-group (Townsfolk, Outsider, Minion, Demon) and assigns them to players in seat order without a final shuffle. This is deliberate: the Storyteller reviews and can manually swap the proposed roles before handing them out. The optional **Shuffle** control (`shuffleRoles()`) swaps roles and markers across seats when the Storyteller wants a random seating assignment. Do not auto-shuffle the initial setup deal.
