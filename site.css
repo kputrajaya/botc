@@ -46,10 +46,6 @@ option {
   font-size: 1rem;
 }
 
-details summary {
-  line-height: var(--pico-line-height);
-}
-
 
 /* Attributes */
 [x-cloak] {
